@@ -16,7 +16,7 @@ function parseBackup(raw){
     check(!b.source || (typeof b.source==='string'&&b.source.startsWith('https://')));
     ids.add(b.id);
   }
-  check(ids.has(d.recent) && validInt(d.goal)&&d.goal>0&&d.goal<=1440);
+  check(((d.books.length===0 && d.recent===null) || ids.has(d.recent)) && validInt(d.goal)&&d.goal>0&&d.goal<=1440);
   for(const l of d.logs)check(l&&ids.has(l.book)&&/^\d{4}-\d{2}-\d{2}$/.test(l.day)&&Number.isFinite(l.ms)&&l.ms>=0&&validInt(l.goal)&&[l.endPage,l.pages].every(v=>v==null||validInt(v)));
   return {books:d.books,logs:d.logs,recent:d.recent,goal:d.goal,timer:null};
 }
