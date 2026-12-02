@@ -74,6 +74,29 @@ function sampleEdition(b){return sampleEditions.find(e=>e.title===b.title && e.a
 function cover(b){const image=b.image||sampleEdition(b)?.image;let [bg,fg]=palette[b.color%6];return '<div class="cover" style="--paper:'+bg+';--ink:'+fg+'"><i></i><b>'+safe(b.title)+'</b>'+(image?'<img alt="" onerror="this.hidden=true" src="'+safe(image)+'">':'')+'</div>'}
 function streak(){let dates=new Set(state.logs.map(l=>l.day)),d=today(),n=0;if(!dates.has(dateKey(d)))d=offset(d,-1);while(dates.has(dateKey(d))){n++;d=offset(d,-1)}return n}
 const readingFacts=[
+[3,'鉄道','東京から新大阪まで、新幹線「のぞみ」で約2時間半。列車によって所要時間は変わります。','https://travel.jr-central.co.jp/plan/tokushu/shinkansen/station/'],
+[4,'海洋','仮に時速3kmで潜り続けると、約3時間39分で海の最深部の深さ約10,935mに届きます。','https://oceanservice.noaa.gov/facts/oceandepth.html'],
+[7,'登山','富士山の吉田ルートは、五合目から山頂までの標準的な登り時間が約6時間半。休憩は含みません。','https://www.fujisan-climb.jp/diary/614/'],
+[12,'食品','チョコレートをなめらかにする「コンチング」では、機械で12時間練り続ける製法があります。','https://www.morinaga.co.jp/yomu-cocoa/trivia/howto.html'],
+[15,'音楽','ワーグナーの『ニーベルングの指環』は、4作品を続けて演奏すると約15時間。演奏や休憩によって変わります。','https://www.rbo.org.uk/opera-essentials-ring-cycle'],
+[17,'世界記録','2011年、ベトナムの学生1,600人が、55万1,232ピースのパズルを分解し組み直すのに17時間を費やしました。','https://www.guinnessworldrecords.com/world-records/largest-jigsaw-puzzle-most-pieces'],
+[18,'宇宙','天王星が1回自転するのにかかる時間は、約17時間15分です。','https://science.nasa.gov/missions/hubble/hubble-helps-determine-uranus-rotation-rate-with-unprecedented-precision/'],
+[22,'歴史・宇宙','アポロ11号の2人の飛行士が月面に滞在した時間は、21時間36分あまりでした。','https://www.nasa.gov/missions/apollo/apollo-11-mission-overview/'],
+[34,'歴史','リンドバーグがニューヨークからパリへ単独無着陸飛行した時間は、約33時間30分でした。','https://sirismm.si.edu/EADpdfs/NASM.XXXX.0500.pdf'],
+[58,'工芸','和紙の乾燥原料を水に浸す工程には、2〜3日かける方法があります。水に浸している時間を含みます。','https://www.ishihara-seishi.co.jp/koutei'],
+[68,'歴史','ライト兄弟による1903年の初飛行は12秒。68時間は、その2万倍以上の時間です。','https://airandspace.si.edu/stories/editorial/wright-brothers-made-history-kitty-hawk'],
+[73,'食品','小田原の梅干し作りでは、梅を約3日間、昼夜を問わず干す方法があります。','https://www.maff.go.jp/j/keikaku/syokubunka/traditional-foods/menu/odawara_no_umeboshi.html'],
+[105,'食品','ある納豆メーカーでは、製造を始めてから出荷まで最短でも約4日かかります。熟成や保管の時間を含みます。','https://www.yamajinsyokuhin.com/about/'],
+[139,'音楽','ギネス世界記録に掲載された正式リリース曲『Shri Ram Charit Manas』は、1曲で138時間41分20秒あります。','https://www.guinnessworldrecords.com/world-records/longest-officially-released-song'],
+[168,'動物','フグの仲間は、海底に直径約2mの幾何学模様の巣を、7〜9日かけて作ります。','https://pmc.ncbi.nlm.nih.gov/articles/PMC3696902/'],
+[190,'海洋','海面から毎分1mで潜ると仮定すると、海の最深部まで約182時間。深さは推定約10,935mです。','https://oceanservice.noaa.gov/facts/oceandepth.html'],
+[216,'芸術','2017年、インドで彫刻家と45人の学生が、高さ約15mの砂の城を9日間かけて作りました。','https://www.guinnessworldrecords.com/news/2017/2/indian-artist-breaks-world-record-after-building-48-foot-sandcastle-462671'],
+[220,'スポーツ','2010年のウィンブルドンで行われた、11時間5分のテニスの試合を19回観られる時間です。','https://www.guinnessworldrecords.com/world-records/longest-professional-tennis-match'],
+[240,'動物','ノドアカハチドリは、クモの糸を使い、内側が大きめの指ぬきほどの小さな巣を6〜10日で作ります。','https://www.allaboutbirds.org/guide/Ruby-throated_Hummingbird/lifehistory'],
+[336,'食品','ベトナムの農園では、カカオの収穫から発酵・乾燥を経て出荷できるまで約2週間かかります。','https://www.meiji.co.jp/hello-chocolate/column/150/'],
+[350,'動物','オオカバマダラは、サナギの中で10〜14日ほどかけて蝶へと姿を変えます。環境によって変わります。','https://extension.umd.edu/resource/metamorphosis-life-stages-monarch-butterfly-milkweed-north-east-maryland-fs-1144'],
+[694,'音楽','138時間41分20秒の楽曲『Shri Ram Charit Manas』を5回聴くと、約693時間27分になります。','https://www.guinnessworldrecords.com/world-records/longest-officially-released-song'],
+[860,'映画','映画『Logistics』の上映時間は857時間。35日と17時間にわたる作品です。','https://www.guinnessworldrecords.com/world-records/69763-longest-film-made'],
 [1,'動物','円形の網を張るクモは、約30〜45分で巣を作ります。','https://australian.museum/learn/animals/spiders/spider-webs/'],
 [2,'映画','映画『トイ・ストーリー』を最初から最後まで楽しめる時間です。','https://movies.disney.com/toy-story'],
 [6,'工芸','SHUWANの朱色の漆は、漆と顔料を6時間練り合わせて作られます。','https://shuwan.jp/shuwan/shuwan-craft-totaishikki/'],
@@ -87,7 +110,7 @@ const readingFacts=[
 [148,'歴史・宇宙','人類が初めて月の裏側を自分の目で見たアポロ8号。その飛行時間は147時間あまりでした。','https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-41_Accumulated_Time_In_Space.htm'],
 [200,'歴史・宇宙','初めての月面着陸を果たしたアポロ11号の飛行時間、約195時間を超えました。','https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-41_Accumulated_Time_In_Space.htm'],
 [310,'歴史・宇宙','アポロ17号が月へ行き地球へ帰還するまでの飛行時間は約302時間でした。','https://www.nasa.gov/wp-content/uploads/static/history/SP-4029/Apollo_18-41_Accumulated_Time_In_Space.htm'],
-[510,'動物','ニワトリの卵は、温め始めてから約21日で孵化します。環境によって変わります。','https://extension.msstate.edu/agriculture/livestock/poultry/incubation-duration-periods']];
+[510,'動物','ニワトリの卵は、温め始めてから約21日で孵化します。環境によって変わります。','https://extension.msstate.edu/agriculture/livestock/poultry/incubation-duration-periods']].sort((a,b)=>a[0]-b[0]);
 function factCard(f){return '<span class="factLabel">'+f[0]+'時間達成 · '+f[1]+'</span><p>'+f[2]+'</p><a href="'+f[3]+'" target="_blank" rel="noopener noreferrer">出典を見る ↗</a>'}
 function timeRemaining(ms){const seconds=Math.ceil(ms/1000);if(seconds<60)return seconds+'秒';const minutes=Math.ceil(seconds/60),hours=Math.floor(minutes/60),rest=minutes%60;return (hours?hours+'時間':'')+(rest?rest+'分':'')}
 function factProgress(ms,latest){const next=readingFacts.find(f=>ms<f[0]*3600000);if(!next)return '<div class="factProgress"><p>すべての豆知識に到達しました！</p></div>';const start=latest?latest[0]*3600000:0,end=next[0]*3600000,percent=Math.max(0,Math.min(100,(ms-start)/(end-start)*100));return '<div class="factProgress"><progress max="100" value="'+percent+'" aria-label="次の豆知識までの進み具合"></progress><p>次の豆知識まで、あと <b>'+timeRemaining(end-ms)+'</b></p></div>'}
