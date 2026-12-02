@@ -1,0 +1,169 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#faf8f1"><title>読書の記録</title><style>
+*{box-sizing:border-box}body{margin:0;background:#e6e9df;color:#202d26;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Yu Gothic",Meiryo,sans-serif}button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent;padding:8px}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #bd633e;outline-offset:2px}button:disabled{opacity:.4}.app{max-width:560px;min-height:100dvh;margin:auto;background:#fcfaf3;padding:22px clamp(16px,5vw,32px) 42px}.mast{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid #243e32;padding-bottom:12px}.brand{font:900 21px Georgia,serif;letter-spacing:-1px}.tag,.meta{font-size:13px;color:#536455}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.wrap{flex-wrap:wrap}h1{font-size:clamp(28px,7vw,38px);letter-spacing:-.06em;margin:23px 0 10px}h2{font-size:18px;margin:0}.date{font-size:14px;margin:18px 0 2px;color:#506052}.metric{display:flex;gap:14px;align-items:baseline}.metric strong,.clock{font:700 clamp(66px,18vw,104px)/1 Georgia,serif;letter-spacing:-.075em;color:#124b36;font-variant-numeric:tabular-nums}.metric small{font-size:20px}.stamp{border:2px solid #b45132;color:#984023;border-radius:48%;padding:7px 12px;transform:rotate(-7deg);font-size:15px;font-weight:bold}.hero{border-bottom:1px solid #a8b0a2;padding:0 0 21px}.primary,.secondary{display:block;width:100%;min-height:45px;border-radius:5px;font-weight:700;margin-top:12px;padding:11px}.primary{background:#164d37;color:white}.secondary{border:1px solid #97a797}.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:3px;margin:10px 0 17px}.cal span,.cal button{min-height:32px;padding:3px;font-size:15px}.cal .day{border-radius:30px}.cal .read{color:#164d37;background:#dbe7ce;font-weight:bold}.cal .picked{outline:2px solid #22633f;outline-offset:-2px}.section{margin-top:22px}.entry{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #d2d4c8}.entry strong{display:block}.books{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.page{min-width:100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);column-gap:8px}.slot{min-width:0;position:relative;text-align:center;border-bottom:4px solid #aa8563;padding:9px 0 4px}.slot button{display:block;width:100%;padding:0}.cover{height:clamp(108px,28vw,151px);max-width:112px;position:relative;overflow:hidden;margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:space-around;box-shadow:inset 4px 0 #0002,1px 2px 2px #0002;padding:7px 6px 7px 9px;background:var(--paper);color:var(--ink);border-radius:1px 3px 3px 1px}.cover b{writing-mode:vertical-rl;font-family:"Yu Mincho",serif;font-size:clamp(15px,4.5vw,21px);letter-spacing:.05em;line-height:1.22;overflow:hidden;max-width:100%;z-index:1}.cover i{position:absolute;bottom:-23%;right:-22%;width:93%;aspect-ratio:1;border:8px double currentColor;border-radius:50%;opacity:.18}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fcfaf3}.slot small{font-size:12px}.chosen{outline:3px solid #b75e34;outline-offset:-3px}.pager{display:flex;justify-content:center;align-items:center;gap:12px}.pager button,.month button{min-width:44px;font-weight:bold}.hint{background:#eeeadc;padding:10px;border-radius:5px;font-size:14px}.clock{text-align:center;margin:30px 0 4px;font-size:clamp(52px,15vw,86px)}.center{text-align:center}label{display:block;margin:14px 0 4px;font-weight:700}input,select{width:100%;padding:9px;border:1px solid #9aa899;border-radius:5px;background:white}input[type=checkbox]{width:auto}.timerbook{margin:20px auto}.timerbook .cover{height:135px}.back{padding-left:0;color:#315f45}.notice{color:#863c21;font-size:15px}.month{display:flex;align-items:center}#feedback:empty{display:none}@media(max-width:360px){.slot small{font-size:11px}.app{padding-inline:12px}}
+.searchHit{width:100%;text-align:left;justify-content:flex-start;gap:12px}.searchHit img{object-fit:contain}.searchHit small{color:#536455}
+.books{margin-top:8px;background:#fbf2e1;border-radius:3px}
+.books .page{display:block;flex:0 0 100%;min-width:0;padding-bottom:6px}
+.shelfRow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:7px;padding:14px 7px 6px;min-height:clamp(168px,44vw,214px)}
+.shelfRow::after{content:"";position:absolute;inset:auto 0 0;height:6px;border-radius:1px 1px 5px 4px;background:repeating-linear-gradient(176deg,transparent 0 9px,#673e2055 10px,transparent 11px 24px),linear-gradient(#bd8850,#98662f 46%,#734920 55%,#ac7944 95%);box-shadow:0 3px 4px #522e161f}
+.books .slot{padding:0;border:0}.slot button{display:flex;align-items:center;flex-direction:column;color:#302d25}
+.bookTitle,.bookAuthor{max-width:100%;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;text-align:center;line-height:1.35;overflow-wrap:anywhere}
+.bookTitle{-webkit-line-clamp:2;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:14px;font-weight:bold}
+.bookAuthor{-webkit-line-clamp:1;font-size:12px;margin-top:2px}
+.slot small{color:#655a4a;line-height:1.5;font-size:12px}
+.slot .cover{margin:4px auto 0;width:min(78%,86px);height:clamp(88px,23vw,132px);border-radius:1px;padding:4px}
+.slot .cover:has(img:not([hidden])){width:100%;max-width:none;background:transparent;box-shadow:none;overflow:visible}
+.slot .cover:has(img:not([hidden])) :is(b,i){visibility:hidden}
+.slot .cover img{width:auto;height:auto;max-width:100%;max-height:100%;inset:auto;bottom:0;left:50%;transform:translateX(-50%);background:transparent;filter:drop-shadow(1px 0 1px #4c38242b)}
+.cover img{z-index:2}
+.bookLog{padding:14px 0;border-bottom:1px solid #d2d4c8}.bookLog h2{font-size:15px}.bookLog ul{padding:0;margin:6px 0 0;list-style:none;max-height:200px;overflow:auto}.bookLog li{display:grid;grid-template-columns:auto auto 1fr;align-items:baseline;gap:12px;padding:5px 0;font-size:13px}.bookLog li span{text-align:right;color:#506052}
+:root{--ink:#252825;--paper:#fffcf4;--lemon:#eef189;--aqua:#b3e2d9;--rule:#333531}
+body{background:#e2eae1;color:var(--ink)}
+.app{background:var(--paper);box-shadow:0 0 0 1px #29352820;padding-top:18px}
+.mast{border-bottom:1px solid var(--rule);padding-bottom:12px}
+.brand{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-weight:900;letter-spacing:-.1em;font-size:26px;display:inline-flex;align-items:center;gap:9px}
+.brand:before{content:"";width:15px;height:22px;display:inline-block;background:linear-gradient(90deg,transparent 3px,#30342c 3px 4px,transparent 4px),var(--aqua);border:1.5px solid var(--ink);border-radius:1px 3px 2px 1px;transform:rotate(-10deg);box-shadow:2px 2px 0 var(--lemon),3px 3px 0 var(--ink)}
+.tag{font-size:12px;color:#545d52}
+#screen>h1{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:-.07em}
+.hero{isolation:isolate;position:relative;overflow:hidden;padding:15px 20px 18px;margin:20px 0 16px;border:1.5px solid var(--rule);border-radius:17px 28px 13px 21px / 22px 14px 23px 15px;background-color:#fcf9ed;background-image:linear-gradient(#a5a79a27 1px,transparent 1px),linear-gradient(90deg,#a5a79a27 1px,transparent 1px);background-size:14px 14px;box-shadow:3px 4px 0 var(--ink)}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;pointer-events:none}
+.hero:before{width:155px;height:172px;right:-54px;top:-88px;background:var(--lemon);border-radius:45% 23% 29% 60%;transform:rotate(19deg)}
+.hero:after{width:88px;height:115px;right:-55px;bottom:-32px;background:var(--aqua);border-radius:45% 56% 0 36%;transform:rotate(26deg)}
+@media (prefers-reduced-motion:no-preference){
+  .hero::before{animation:lemon-float 7.4s ease-in-out infinite alternate}
+  .hero::after{animation:mint-float 5.8s -2.1s ease-in-out infinite alternate}
+}
+@keyframes lemon-float{
+  0%{border-radius:48% 32% 42% 64% / 42% 45% 58% 38%;transform:translate(2px,-3px) rotate(17deg) scale(.98,1.03)}
+  48%{border-radius:60% 44% 58% 32% / 55% 53% 36% 68%;transform:translate(-2px,4px) rotate(21deg) scale(1.08,.94)}
+  100%{border-radius:38% 52% 34% 70% / 48% 34% 66% 45%;transform:translate(-5px,8px) rotate(23deg) scale(.96,1.06)}
+}
+@keyframes mint-float{
+  0%{border-radius:42% 58% 38% 45% / 60% 42% 55% 36%;transform:translate(3px,5px) rotate(28deg) scale(1.05,.95)}
+  55%{border-radius:70% 34% 49% 35% / 32% 64% 35% 68%;transform:translate(-1px,0) rotate(24deg) scale(.94,1.09)}
+  100%{border-radius:36% 63% 34% 61% / 69% 38% 58% 34%;transform:translate(-4px,-6px) rotate(22deg) scale(1.08,.96)}
+}
+.hero h1{font:bold 24px/1.2 "Hiragino Mincho ProN","Yu Mincho",serif;letter-spacing:-.06em;margin:0 0 16px}
+.hero .date{margin:0 0 3px;color:#363e32;font-weight:600}.hero .metric{gap:9px}.metric strong{color:var(--ink);font-family:Georgia,serif;font-weight:400;font-style:italic;font-size:clamp(72px,21vw,103px)}
+.stamp{position:relative;z-index:0;background:#fdf8e3;color:#30352d;border:1.5px solid var(--ink);border-radius:48% 42%;margin:0 9px 0 0;padding:8px 13px}.stamp:after{content:"";position:absolute;inset:3px;border:1px dashed #464b3c;border-radius:inherit}
+.primary,.secondary{border:1.5px solid var(--rule);border-radius:9px 12px 8px 10px;box-shadow:2px 3px 0 var(--ink);color:var(--ink)}.primary{background:var(--lemon)}.secondary{background:#fffdf7;box-shadow:1px 2px 0 #babaa9}.primary:active,.secondary:active{transform:translate(1px,1px);box-shadow:0 1px 0 var(--ink)}
+.section{margin:23px 3px 24px 0;position:relative;background:white;border:1.5px solid var(--rule);border-radius:14px 12px 17px 12px}
+.section:after{content:"";position:absolute;inset:3px -4px -4px 3px;z-index:0;border:1px dashed #53584c;border-radius:inherit;pointer-events:none;clip-path:polygon(100% 0,100% 100%,0 100%,0 98%,99% 98%,99% 0)}
+.section>.row{padding:0 8px 0 15px;background:#d6ebe4;border-radius:13px 11px 0 0;border-bottom:1px solid var(--ink)}.section h2{font-family:Georgia,"Yu Mincho",serif;font-size:20px}.cal{margin:7px 9px 10px;gap:2px}.cal .read{background:var(--aqua);color:var(--ink);border-radius:48% 43% 50% 40%}.cal .picked{outline:1.5px solid var(--ink)}
+.entry{border-bottom:1px dotted #87897c}.books{border:1px solid #d4c2a5}.back{color:#333b32}.bookTitle{font-weight:700}.clock{color:var(--ink);font-weight:400}.bookLog h2{display:inline-block;font-family:"Yu Mincho",serif;border-bottom:3px solid var(--aqua)}#goal{background:var(--aqua);border-color:var(--ink)}.bookLog li{border-bottom:1px dotted #c8c6b6}.bookLog li:last-child{border:none}
+@font-face{font-family:"Shippori Mincho";src:url("./fonts/shipporimincho.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Bodoni Moda";src:url("./fonts/bodonimoda.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
+.brand,.hero h1,#screen>h1,.bookLog h2,.section h2{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;letter-spacing:-.035em}
+.metric strong{font-family:"Bodoni Moda",Georgia,serif;letter-spacing:-.045em;line-height:1.08}.books{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;touch-action:pan-x pan-y pinch-zoom;align-items:stretch}.books .page{overflow:clip}#connectGit{padding-bottom:45vh} #connectGit input{scroll-margin-block:24px;font-size:16px}</style></head><body><main class="app"><header class="mast"><strong class="brand">読書手帖</strong><span class="tag">試作版 · サンプル記録</span></header><div id="screen"></div><p id="feedback" class="notice" role="status"></p></main><script>
+
+const ui=document.querySelector('#screen'), note=document.querySelector('#feedback');
+const palette=[['#becc9e','#2b482d'],['#e7b657','#59331b'],['#cadbe4','#274458'],['#c86c57','#341e21'],['#c9b9d7','#483153'],['#ded9c7','#38443d']];
+const examples=[['草枕','夏目漱石'],['坊っちゃん','夏目漱石'],['雪国','川端康成'],['こころ','夏目漱石'],['山月記','中島敦'],['春と修羅','宮沢賢治'],['破戒','島崎藤村'],['羅生門','芥川龍之介'],['三四郎','夏目漱石'],['道草','夏目漱石']];
+const sampleEditions=[{"title":"草枕","author":"夏目漱石","image":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/20/fb/6e/20fb6ea0-220f-e63a-ef65-53b6cde8aa41/0000000000776.jpg/100x100bb.jpg","link":"https://books.apple.com/jp/book/%E8%8D%89%E6%9E%95/id566853924?uo=4"},{"title":"坊っちゃん","author":"夏目漱石","image":"https://is1-ssl.mzstatic.com/image/thumb/Publication113/v4/84/f9/52/84f95240-9f83-5adb-a0fd-6b5347d225ac/0000000000752.jpg/100x100bb.jpg","link":"https://books.apple.com/jp/book/%E5%9D%8A%E3%81%A3%E3%81%A1%E3%82%83%E3%82%93/id566312371?uo=4"},{"title":"雪国","author":"川端康成","image":"https://is1-ssl.mzstatic.com/image/thumb/Publication4/v4/62/e9/f6/62e9f6cc-d046-75fe-0295-6d7bf493b253/04000000A00880300000.jpg/100x100bb.jpg","link":"https://books.apple.com/jp/book/%E9%9B%AA%E5%9B%BD/id663812545?uo=4"},{"title":"こころ","author":"夏目漱石","image":"https://is1-ssl.mzstatic.com/image/thumb/Publication113/v4/6e/0c/21/6e0c215e-816a-041a-fb4f-3598e08c671f/0000000000773.jpg/100x100bb.jpg","link":"https://books.apple.com/jp/book/%E3%81%93%E3%81%93%E3%82%8D/id566365349?uo=4"},{"title":"山月記","author":"中島敦","image":"https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/e4/b5/a1/e4b5a159-ca4e-a3db-8bd9-54b8d00aefa6/0000000000623.jpg/100x100bb.jpg","link":"https://books.apple.com/jp/book/%E5%B1%B1%E6%9C%88%E8%A8%98/id574248045?uo=4"},{"title":"春と修羅","author":"宮沢賢治","image":"https://is1-ssl.mzstatic.com/image/thumb/Publication126/v4/3f/67/30/3f67301b-832d-bfef-2e5e-ddddddff544a/0000000001058.jpg/100x100bb.jpg","link":"https://books.apple.com/jp/book/%E6%98%A5%E3%81%A8%E4%BF%AE%E7%BE%85/id566856601?uo=4"},{"title":"破戒","author":"島崎藤村","image":"https://is1-ssl.mzstatic.com/image/thumb/Publication122/v4/21/b9/01/21b901b9-5e20-84b6-a614-67601a231b97/0000000001502.jpg/100x100bb.jpg","link":"https://books.apple.com/jp/book/%E7%A0%B4%E6%88%92/id566857707?uo=4"},{"title":"羅生門","author":"芥川龍之介","image":"https://is1-ssl.mzstatic.com/image/thumb/Publication123/v4/d7/83/c5/d783c564-690a-234d-2a1b-e4f31c99a244/0000000000127.jpg/100x100bb.jpg","link":"https://books.apple.com/jp/book/%E7%BE%85%E7%94%9F%E9%96%80/id566312119?uo=4"},{"title":"三四郎","author":"夏目漱石","image":"https://is1-ssl.mzstatic.com/image/thumb/Publication116/v4/dc/4d/0e/dc4d0e2b-c6c8-c36c-b47a-c61ee8020c5d/0000000000794.jpg/100x100bb.jpg","link":"https://books.apple.com/jp/book/%E4%B8%89%E5%9B%9B%E9%83%8E/id566897537?uo=4"},{"title":"道草","author":"夏目漱石","image":"https://is1-ssl.mzstatic.com/image/thumb/Features211/v4/8e/2a/2f/8e2a2f4d-ccc1-b6e7-e09b-75c7c4366a01/mza_243784993286312708.png/100x100bb.jpg","link":"https://books.apple.com/jp/book/%E9%81%93%E8%8D%89/id566854591?uo=4"}];
+const catalog=[...examples,['銀河鉄道の夜','宮沢賢治'],['注文の多い料理店','宮沢賢治'],['それから','夏目漱石']];
+const key='reading-pocket-prototype-v1', today=()=>new Date(), pad=n=>String(n).padStart(2,'0');
+function dateKey(d){return [d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')}
+function offset(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n)}
+function seed(){let dates=[dateKey(today()),dateKey(offset(today(),-1))];return {books:examples.map(([title,author],i)=>({id:'b'+i,title,author,color:i%6,done:i===1||i===4})),logs:[[3,15,0],[0,17,0],[3,50,1],[0,30,1],[1,92,1],[4,36,1]].map(([i,m,d])=>({book:'b'+i,day:dates[d],ms:m*60000,goal:10})),recent:'b0',timer:null,goal:10}}
+let state;try{state=JSON.parse(localStorage.getItem(key))||seed()}catch{state=seed()}
+let view=state.timer?(state.timer.stoppedAt?'endReading':'timer'):'home', active=state.timer?.book,page=0,edit=false,moving=null,day=dateKey(today()),month=new Date(today().getFullYear(),today().getMonth(),1),query='';
+function persist(){try{localStorage.setItem(key,JSON.stringify(state));scheduleBackup();return true}catch{note.textContent='このブラウザに保存できません。空き容量とブラウザ設定をご確認ください。';return false}}
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const book=id=>state.books.find(b=>b.id===id), total=rows=>rows.reduce((n,r)=>n+r.ms,0),duration=ms=>ms>0&&ms<60000?Math.max(1,Math.floor(ms/1000))+'秒':Math.floor(ms/60000)+'分';
+function moveView(v){view=v;note.textContent='';render();window.scrollTo(0,0)}
+function sampleEdition(b){return sampleEditions.find(e=>e.title===b.title && e.author===b.author)}
+function cover(b){const image=b.image||sampleEdition(b)?.image;let [bg,fg]=palette[b.color%6];return '<div class="cover" style="--paper:'+bg+';--ink:'+fg+'"><i></i><b>'+safe(b.title)+'</b>'+(image?'<img alt="" onerror="this.hidden=true" src="'+safe(image)+'">':'')+'</div>'}
+function streak(){let dates=new Set(state.logs.map(l=>l.day)),d=today(),n=0;if(!dates.has(dateKey(d)))d=offset(d,-1);while(dates.has(dateKey(d))){n++;d=offset(d,-1)}return n}
+function home(){let now=today(),todayRows=state.logs.filter(l=>l.day===dateKey(now)),max=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),dates=new Set(state.logs.map(l=>l.day));let cells=[...'日月火水木金土'].map(w=>'<span>'+w+'</span>').join('')+'<span></span>'.repeat(month.getDay());for(let n=1;n<=max;n++){let k=dateKey(new Date(month.getFullYear(),month.getMonth(),n));cells+='<button data-day="'+k+'" class="day '+(dates.has(k)?'read ':'')+(k===day?'picked':'')+'" aria-label="'+k+(dates.has(k)?' 読書記録あり':'')+'">'+n+'</button>'}
+let entries=state.logs.filter(l=>l.day===day).slice().reverse().map(l=>'<div class="entry"><div><strong>'+safe(book(l.book)?.title)+'</strong><span class="meta">目標 '+l.goal+'分　超過 '+duration(Math.max(0,l.ms-l.goal*60000))+'</span></div><b>'+duration(l.ms)+'</b></div>').join('');
+ui.innerHTML='<section class="hero"><h1>読書の記録</h1><p class="date">'+(now.getMonth()+1)+'月'+now.getDate()+'日　今日の読書時間</p><div class="row"><div class="metric"><strong>'+duration(total(todayRows)).replace(/分|秒/,'')+'</strong><small>'+ (total(todayRows)>0&&total(todayRows)<60000?'秒':'分')+'</small></div><b class="stamp">'+streak()+'日連続</b></div></section><button class="primary" data-act="shelf">本を選んで読む</button><section class="section"><div class="row"><h2>'+month.getFullYear()+'年 '+(month.getMonth()+1)+'月</h2><div class="month"><button aria-label="前の月" data-act="prevMonth">‹</button><button aria-label="次の月" data-act="nextMonth">›</button></div></div><div class="cal">'+cells+'</div></section><h2>'+Number(day.slice(5,7))+'月'+Number(day.slice(-2))+'日の記録</h2>'+(entries||'<p class="meta">この日の記録はまだありません。</p>')+'<button class="secondary" data-act="backup">保存・引き継ぎ</button>'}
+function ordered(){return [book(state.recent),...state.books.filter(b=>b.id!==state.recent)].filter(Boolean)}
+function shelfBook(b) {
+  if (!b) return '<div class="slot"></div>';
+  const time = duration(total(state.logs.filter(l => l.book === b.id)));
+  return '<div class="slot"><button class="'+(moving===b.id?'chosen':'')+'" aria-label="'+safe(b.title)+'" data-book="'+b.id+'">'+
+    '<span class="bookTitle">'+safe(b.title)+'</span><span class="bookAuthor">'+safe(b.author)+'</span>'+
+    '<small>'+time+(b.done?' · 読了':'')+'</small>'+cover(b)+'</button></div>';
+}
+function shelf(){
+  let list=ordered(),pages=Math.ceil(list.length/9);
+  page=Math.min(page,pages-1);
+  let groups='';
+  for(let p=0;p<pages;p++){
+    groups+='<div class="page">';
+    for(let row=0;row<3;row++){
+      groups+='<div class="shelfRow">';
+      for(let col=0;col<3;col++) groups+=shelfBook(list[p*9+row*3+col]);
+      groups+='</div>';
+    }
+    groups+='</div>';
+  }
+ui.innerHTML='<button class="back" data-act="home">‹ 読書の記録</button><div class="row"><strong>'+list.length+'冊　<span class="meta">読了 '+list.filter(b=>b.done).length+'冊</span></strong><button data-act="edit">'+(edit?'並べ替え完了':'並べ替え')+'</button></div>'+(edit?'<p class="hint">'+(moving?'移動先の本をタップしてください。':'動かす本をタップしてください。左上は最後に読んだ本です。')+'</p>':'')+'<div class="books">'+groups+'</div><div class="pager"><button aria-label="前の棚" data-act="prevPage">‹</button><span id="pg"></span><button aria-label="次の棚" data-act="nextPage">›</button></div><button class="secondary" data-act="add">＋ 本を追加</button>';let rail=ui.querySelector('.books');rail.scrollLeft=page*rail.clientWidth;function update(){page=Math.round(rail.scrollLeft/rail.clientWidth)||0;ui.querySelector('#pg').textContent=(page+1)+' / '+pages;ui.querySelector('[data-act=prevPage]').disabled=page===0;ui.querySelector('[data-act=nextPage]').disabled=page===pages-1}update();rail.onscroll=update}
+function selectBook(id){if(edit){if(id===state.recent){note.textContent='左上は最後に読んだ本の位置です。';return}if(!moving){moving=id}else{let list=ordered();let from=list.findIndex(b=>b.id===moving),to=list.findIndex(b=>b.id===id);list.splice(to,0,list.splice(from,1)[0]);state.books=list;persist();moving=null}render();return}active=id;moveView('timer')}
+function elapsed(){let t=state.timer;return t?t.acc+(t.since===null?0:Math.max(0,Date.now()-t.since)):0}
+function tick(){let el=document.querySelector('.clock');if(!el)return;let ms=elapsed(),s=Math.floor(ms/1000);el.textContent=pad(Math.floor(s/60))+':'+pad(s%60);document.querySelector('#over').textContent=ms>state.timer.goal*60000?'目標を超えて ＋'+duration(ms-state.timer.goal*60000):'目標 '+state.timer.goal+'分'}
+function bookHistory(id){
+  const logs=state.logs.filter(row=>row.book===id).slice().reverse().sort((a,b)=>b.day.localeCompare(a.day));
+  const rows=logs.map(row=>{
+    const [,month,day]=row.day.split('-');
+    const amount=row.pages==null?'':row.pages+'ページ · ';
+    const progress=row.endPage==null?'ページ未記録':amount+'p.'+row.endPage+'まで';
+    return '<li><time datetime="'+row.day+'">'+Number(month)+'月'+Number(day)+'日</time><b>'+duration(row.ms)+'</b><span>'+progress+'</span></li>';
+  }).join('');
+  return '<section class="bookLog"><h2>読書ログ</h2>'+(rows?'<ul>'+rows+'</ul>':'<p class="meta">読み終えると、ここに記録が残ります。</p>')+'</section>';
+}
+function endReading(){
+  const session=state.timer;
+  const previous=state.logs.filter(row=>row.book===active&&row.endPage!=null).at(-1);
+  ui.innerHTML='<h1>読書を記録</h1><p>'+safe(book(active).title)+'　／　'+duration(session.acc)+'</p>'+
+    '<form id="progressForm"><label for="endPage">何ページ目まで読みましたか？</label><input type="number" inputmode="numeric" min="1" step="1" id="endPage" placeholder="終了ページ（任意）">'+
+    '<label for="firstPage">今回の開始ページ</label><input type="number" inputmode="numeric" id="firstPage" min="1" step="1" '+(previous?'value="'+(previous.endPage+1)+'"':'value="1"')+'>'+
+    '<p class="meta">'+(previous?'前回は p.'+previous.endPage+' まで。読み返した場合は開始ページを変更できます。':'初回は1ページから。途中から読んだ場合は開始ページを変更できます。')+'</p>'+
+    '<button class="primary">保存して記録に戻る</button></form><button data-act="returnTimer" class="secondary">タイマーに戻る</button>';
+  ui.querySelector('#progressForm').onsubmit=e=>{
+    e.preventDefault();
+    const end=ui.querySelector('#endPage'),first=ui.querySelector('#firstPage');
+    if(end.value&&first.value&&first.valueAsNumber>end.valueAsNumber){note.textContent='開始ページには終了ページ以下の数字を指定してください。';return}
+    day=dateKey(new Date(session.stoppedAt));month=new Date(session.stoppedAt);month.setDate(1);
+    state.logs.push({book:session.book,day,ms:session.acc,goal:session.goal,endPage:end.value?end.valueAsNumber:null,pages:end.value&&first.value?end.valueAsNumber-first.valueAsNumber+1:null});
+    state.books=ordered();state.recent=session.book;state.timer=null;moveView('home');persist();
+  };
+}
+function timer(){let b=book(active),t=state.timer;ui.innerHTML=(t?'':'<button class="back" data-act="shelf">‹ 本を選ぶ</button>')+'<div class="center"><div class="timerbook">'+cover(b)+'</div><h1>'+safe(b.title)+'</h1><p class="meta">'+safe(b.author)+'</p></div>'+(t?'<div class="center"><b>'+(t.since===null?'一時停止中':'読書中')+'</b><div class="clock"></div><p id="over"></p></div><button class="secondary" data-act="pause">'+(t.since===null?'再開':'一時停止')+'</button><button class="primary" data-act="finish">終了して記録</button>':'<label for="goal">目標時間</label><select id="goal">'+[...new Set([5,10,15,20,25,30,45,60,state.goal])].sort((a,b)=>a-b).map(n=>'<option value="'+n+'" '+(n===state.goal?'selected':'')+'>'+n+'分</option>').join('')+'</select><button class="primary" data-act="start">計測を開始</button><div class="entry"><span>この本の累計</span><b>'+duration(total(state.logs.filter(l=>l.book===active)))+'</b></div>'+bookHistory(active)+'<label><input type="checkbox" id="done" '+(b.done?'checked':'')+'> 読了にする</label><button class="secondary" data-act="findCover">表紙を検索</button>'+sourceLink(b)+'<label class="meta">表紙を変更<input id="replaceCover" type="file" accept="image/*"></label>');if(t)tick()}
+let coverTarget=null, found=[], request;
+function sourceLink(b){
+  const link=b.source||sampleEdition(b)?.link;
+  return link?'<a class="meta" target="_blank" rel="noopener" href="'+safe(link)+'">Apple Booksで版を確認</a>':'';
+}
+function add(){ui.innerHTML='<button class="back" data-act="shelf">‹ 本を選ぶ</button><h1>本を追加</h1><label for="search">書名・著者で検索</label><input id="search" placeholder="例　宮沢賢治"><small class="meta">Apple Booksの収録版を検索します。</small><button class="secondary" data-act="lookup">検索する</button><div id="hits" aria-live="polite"></div><form id="manual"><label for="title">手入力の書名</label><input required maxlength="180" id="title"><label for="img">表紙の写真（任意）</label><input type="file" accept="image/*" id="img"><button class="primary">本棚に追加</button></form>';const field=ui.querySelector('#search');field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)search()};if(coverTarget){field.value=book(coverTarget).title;ui.querySelector('h1').textContent='表紙を選ぶ';ui.querySelector('#manual').hidden=true;search()}ui.querySelector('#manual').onsubmit=async e=>{e.preventDefault();let title=ui.querySelector('#title').value.trim(),file=ui.querySelector('#img').files[0];if(!title)return;try{let pic=file?await readImage(file):'';register(title,'',pic)}catch{note.textContent='画像を読み込めませんでした。別の写真を選んでください。'}}}
+async function search(){
+ const field=ui.querySelector('#search'), result=ui.querySelector('#hits'), term=field.value.trim();
+ request?.abort();found=[];result.textContent='';
+ if(!term){field.focus();return}
+ const controller=new AbortController();request=controller;
+ const timeout=setTimeout(()=>controller.abort(),10000);
+ result.textContent='検索中…';
+ try{
+   const url=new URL('https://itunes.apple.com/search');
+   url.search=new URLSearchParams({term,country:'jp',entity:'ebook',limit:'15'});
+   const response=await fetch(url,{signal:controller.signal});
+   if(!response.ok)throw Error();
+   const data=await response.json();
+   if(request!==controller||!result.isConnected)return;
+   found=data.results.filter(b=>b.trackName).map(b=>({title:b.trackName,author:b.artistName||'',image:b.artworkUrl100||'',source:b.trackViewUrl||''}));
+   result.innerHTML=found.map((b,i)=>'<button type="button" class="entry searchHit" data-hit="'+i+'">'+(b.image?'<img alt="" width="44" height="58" onerror="this.hidden=true" src="'+safe(b.image)+'">':'')+'<span><b>'+safe(b.title)+'</b><br><small>'+safe(b.author)+'</small></span></button>').join('')||'候補が見つかりませんでした。'+(coverTarget?'写真も指定できます。':'書名を手入力できます。');
+ }catch{if(request===controller&&result.isConnected)result.textContent='検索に接続できませんでした。時間をおいて再検索できます。'}finally{clearTimeout(timeout)}
+}
+async function readImage(file){let src=URL.createObjectURL(file);try{let img=new Image();img.src=src;await img.decode();let ratio=Math.min(1,420/Math.max(img.width,img.height));let c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*ratio));c.height=Math.max(1,Math.round(img.height*ratio));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.78)}finally{URL.revokeObjectURL(src)}}
+function register(title,author,image,source){let existing=state.books.find(b=>b.title===title&&b.author===author&&(!source||!(b.source||sampleEdition(b)?.link)||(b.source||sampleEdition(b)?.link)===source));if(existing){if(!existing.image&&image)existing.image=image;if(source)existing.source=source;active=existing.id;moveView('timer');persist();return}let id=crypto.randomUUID();state.books.push({id,title,author,image,source,color:state.books.length%6,done:false});active=id;moveView('timer');persist()}
+function render(){({home,shelf,timer,add,endReading,backup:backupPanel})[view]()}
+ui.onchange=async e=>{if(e.target.id==='done'){book(active).done=e.target.checked;persist()}if(e.target.id==='replaceCover'&&e.target.files[0]){try{book(active).image=await readImage(e.target.files[0]);render();persist()}catch{note.textContent='画像を読み込めませんでした。'}}};
+ui.onclick=e=>{let b=e.target.closest('button');if(!b)return;note.textContent='';if(b.dataset.day){day=b.dataset.day;home();return}if(b.dataset.book){selectBook(b.dataset.book);return}if(b.dataset.hit!==undefined){let hit=found[Number(b.dataset.hit)];if(!hit)return;if(coverTarget){let target=book(coverTarget);if(!hit.image){note.textContent='この版の表紙はありません。';return}target.image=hit.image;target.source=hit.source;active=coverTarget;coverTarget=null;moveView('timer');persist()}else register(hit.title,hit.author,hit.image,hit.source);return}
+switch(b.dataset.act){case 'backup':moveView('backup');break;case 'home':moveView('home');break;case 'shelf':edit=false;moving=null;page=0;moveView('shelf');break;case 'lookup':search();break;case 'findCover':coverTarget=active;moveView('add');break;case 'add':coverTarget=null;moveView('add');break;case 'edit':edit=!edit;moving=null;shelf();break;case 'prevPage':case 'nextPage':{let rail=ui.querySelector('.books');rail.scrollTo({left:(page+(b.dataset.act==='nextPage'?1:-1))*rail.clientWidth,behavior:'smooth'});break}
+case 'prevMonth':case 'nextMonth':month=new Date(month.getFullYear(),month.getMonth()+(b.dataset.act==='nextMonth'?1:-1),1);home();break;
+case 'start':{let input=ui.querySelector('#goal');if(!input.value||!input.reportValidity())return;state.goal=Number(input.value);state.timer={book:active,goal:state.goal,since:Date.now(),acc:0};timer();persist();break}
+case 'pause':{let t=state.timer;if(t.since===null)t.since=Date.now();else{t.acc=elapsed();t.since=null}timer();persist();break}
+case 'returnTimer':delete state.timer.stoppedAt;moveView('timer');persist();break;
+case 'finish':{let t=state.timer;t.acc=elapsed();t.since=null;t.stoppedAt=Date.now();moveView('endReading');persist();break}}};
+</script><script src="./backup.js"></script><script>render();setInterval(()=>{if(state.timer)tick()},250);
+</script></body></html>
+
