@@ -197,10 +197,9 @@ function updateBookStatuses(){const cutoff=dateKey(offset(today(),-14));let chan
 function ordered(){if(state.books.length&&!state.books.some(b=>b.shelfOrderV2)){state.books=[book(state.recent),...state.books.filter(b=>b.id!==state.recent)].filter(Boolean);state.books.forEach(b=>b.shelfOrderV2=true);persist()}return state.books.slice()}
 function shelfBook(b) {
   if (!b) return '<div class="slot"></div>';
-  const time = duration(total(state.logs.filter(l => l.book === b.id)));
   return '<div class="slot"><button class="'+(moving===b.id?'chosen':'')+'" aria-label="'+safe(b.title)+'" data-book="'+b.id+'">'+
     '<span class="bookTitle">'+safe(b.title)+'</span><span class="bookAuthor">'+safe(b.author)+'</span>'+
-    '<small>'+time+'</small>'+cover(b)+'</button></div>';
+    cover(b)+'</button></div>';
 }
 function shelf(){
   updateBookStatuses();let all=ordered(),list=all.filter(b=>shownStatuses.has(statusOf(b))),pages=Math.max(1,Math.ceil(list.length/9));
