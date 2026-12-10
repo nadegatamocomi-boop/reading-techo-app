@@ -55,7 +55,7 @@ body{background:#e2eae1;color:var(--ink)}
 .brand,.hero h1,#screen>h1,.bookLog h2,.section h2{font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;font-weight:700;letter-spacing:-.035em}
 .metric strong{font-family:"Bodoni Moda",Georgia,serif;letter-spacing:-.045em;line-height:1.08}.books{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;touch-action:pan-x pan-y pinch-zoom;align-items:stretch}.books .page{overflow:clip}#connectGit{padding-bottom:45vh} #connectGit input{scroll-margin-block:24px;font-size:16px}.logSelect{width:auto;flex:none;min-width:22px;min-height:22px;accent-color:#285f52}.entry:has(.logSelect){justify-content:flex-start;gap:12px}.entry:has(.logSelect)>b{margin-left:auto}.heroRail{display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom;gap:12px;padding:0 4px 5px}.heroRail::-webkit-scrollbar{display:none}.heroRail .hero{flex:0 0 100%;scroll-snap-align:start;margin:20px 0 8px;height:auto;box-sizing:border-box}.heroRail .totalHero{background-color:#f2f7e7}.heroNav{display:flex;justify-content:center;gap:8px;align-items:center;font-size:12px;color:#536455}.heroNav button{padding:2px 8px;border:1px solid #899b86;border-radius:20px}.heroRail .metric strong{font-size:clamp(54px,16vw,76px)}.heroRail .hero{padding:15px 20px}.heroRail .hero h1{margin-bottom:10px}.heroRail .fact{margin-top:7px;padding:8px 10px}.heroRail .factProgress{margin-top:9px}.fact{margin:10px 0 0;padding:10px 12px;border:1px solid #829481;border-radius:10px;background:#fffdf3;font-size:14px}.fact p{margin:4px 0}.fact summary{cursor:pointer;font-size:12px}.fact a{color:#315f45}.factHistory{margin-top:10px}.factHistory li{margin:12px 0}.factSourcePending{font-size:12px;color:#687265}.factLabel{font-size:11px;letter-spacing:.08em;font-weight:bold;color:#526852}.factProgress{margin-top:14px}.factProgress progress{display:block;width:100%;height:10px;appearance:none;-webkit-appearance:none;border:0;border-radius:99px;background:#dbe4d5;overflow:hidden}.factProgress progress::-webkit-progress-bar{background:#dbe4d5;border-radius:99px}.factProgress progress::-webkit-progress-value{background:#568f74;border-radius:99px}.factProgress progress::-moz-progress-bar{background:#568f74;border-radius:99px}.factProgress p{margin:6px 0 0;font-size:12px;color:#526852}.factProgress b{color:#214f3c}.totalHero .metric{gap:6px;flex-wrap:nowrap}.totalHero .metric .minuteNumber{font-family:"Bodoni Moda",Georgia,serif;font-weight:400;font-style:italic;font-size:clamp(36px,10vw,50px);letter-spacing:-.045em}.totalHero .metric small{white-space:nowrap}
 .shelfTop,.shelfTools{display:flex;align-items:center;justify-content:space-between;gap:6px}.shelfTop strong{white-space:nowrap;font-size:14px}.shelfTools .shelfFilters{flex:1}.shelfTools [data-act=edit]{white-space:nowrap;padding:6px 3px}.scanMore{background:#d6ebe4}.scanConfirm .back{padding-top:6px;padding-bottom:4px}.scanConfirm .timerbook{margin:10px auto 12px}.scanConfirm .timerbook .cover{height:130px}.scanConfirm h2{font-size:17px;line-height:1.4;margin:0}.scanConfirm .meta{line-height:1.5;margin:8px 0 10px}.scanConfirm .primary,.scanConfirm .secondary{min-height:45px;padding:10px 12px;margin-top:10px}.scanConfirm .confirmGroup{margin-top:14px;padding-top:5px}@media(max-height:600px){.scanConfirm .timerbook{margin:5px auto 7px}.scanConfirm .timerbook .cover{height:105px}.scanConfirm .primary,.scanConfirm .secondary{min-height:42px;margin-top:7px;padding:8px 10px}}.confirmGroup{margin-top:17px;border-top:1px dashed #a6ae9d;padding-top:7px}.shelfFilters{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.shelfFilters button{border:1px solid #536455;border-radius:20px;padding:4px 10px;font-size:13px}.shelfFilters button[aria-pressed="true"]{background:var(--aqua)}.statusSelect{margin:14px 0}.barcodeVideo{display:block;width:100%;max-height:260px;object-fit:cover;background:#202d26;border-radius:10px;margin:10px 0}.barcodeArea[hidden]{display:none}[data-edit-author]{touch-action:manipulation;min-height:24px;cursor:pointer}
-</style></head><body><main class="app"><header class="mast"><strong class="brand">読書手帖</strong><span class="tag">試作版 · サンプル記録</span></header><div id="screen"></div><p id="feedback" class="notice" role="status"></p></main><script src="./vendor/zxing.min.js"></script><script>
+.logSwipe,.bookLog li.logSwipe{display:block;position:relative;overflow:hidden;padding:0;background:#a33638}.logSwipe::before{content:'削除';position:absolute;right:18px;top:50%;transform:translateY(-50%);color:white;font-weight:bold}.logFace{position:relative;background:var(--paper,#fffaf1);touch-action:pan-y pinch-zoom;transition:transform .18s ease-out;user-select:none;-webkit-user-select:none}.entry.logFace{margin:0}.bookLogLine{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:10px;padding:9px 0}.logFace.dragging{transition:none}@media(prefers-reduced-motion:reduce){.logFace{transition:none}}</style></head><body><main class="app"><header class="mast"><strong class="brand">読書手帖</strong><span class="tag">試作版 · サンプル記録</span></header><div id="screen"></div><p id="feedback" class="notice" role="status"></p></main><script src="./vendor/zxing.min.js"></script><script>
 
 const ui=document.querySelector('#screen'), note=document.querySelector('#feedback');
 const palette=[['#becc9e','#2b482d'],['#e7b657','#59331b'],['#cadbe4','#274458'],['#c86c57','#341e21'],['#c9b9d7','#483153'],['#ded9c7','#38443d']];
@@ -190,7 +190,7 @@ const dailyFacts=[[10,"人体","ある研究では、あくび1回は平均約6�
 function dailyPanel(ms,date){const available=dailyFacts.filter(f=>ms>=f[0]*60000),latest=available.at(-1),next=dailyFacts.find(f=>ms<f[0]*60000);let fact='';if(latest){const group=available.filter(f=>f[0]===latest[0]);const index=Number(date.replaceAll('-',''))%group.length;const f=group[index];fact='<span class="factLabel">今日 '+f[0]+'分達成 · '+f[1]+'</span><p>'+f[2]+'</p>'+(f[3]?'<a href="'+safe(f[3])+'" target="_blank" rel="noopener noreferrer">出典候補を見る ↗</a>':'<span class="factSourcePending">出典未確認</span>')}else fact='<p>今日10分読むと、最初の豆知識が見られます。</p>';let progress='';if(next){const start=latest?latest[0]*60000:0,end=next[0]*60000,pct=Math.max(0,Math.min(100,(ms-start)/(end-start)*100));progress='<div class="factProgress"><progress max="100" value="'+pct+'" aria-label="今日の次の豆知識までの進み具合"></progress><p>次の豆知識まで、あと <b>'+timeRemaining(end-ms)+'</b></p></div>'}else progress='<div class="factProgress"><p>今日の豆知識をすべて解放しました！</p></div>';return '<div class="fact">'+fact+progress+'</div>'}
 
 function home(){let now=today(),todayRows=state.logs.filter(l=>l.day===dateKey(now)),max=new Date(month.getFullYear(),month.getMonth()+1,0).getDate(),dates=new Set(state.logs.map(l=>l.day));let cells=[...'日月火水木金土'].map(w=>'<span>'+w+'</span>').join('')+'<span></span>'.repeat(month.getDay());for(let n=1;n<=max;n++){let k=dateKey(new Date(month.getFullYear(),month.getMonth(),n));cells+='<button data-day="'+k+'" class="day '+(dates.has(k)?'read ':'')+(k===day?'picked':'')+'" aria-label="'+k+(dates.has(k)?' 読書記録あり':'')+'">'+n+'</button>'}
-let entries=state.logs.map((l,i)=>({l,i})).filter(({l})=>l.day===day).reverse().map(({l,i})=>'<div class="entry"><input class="logSelect" type="checkbox" value="'+i+'" aria-label="'+safe(book(l.book)?.title)+'の記録を選択"><div><strong>'+safe(book(l.book)?.title)+'</strong><span class="meta">目標 '+l.goal+'分　'+(shortfall(l.ms,l.goal)||'超過 '+duration(Math.max(0,l.ms-l.goal*60000)))+'</span></div><b>'+duration(l.ms)+'</b><button data-edit-log="'+i+'" aria-label="'+safe(book(l.book)?.title)+'の記録を編集">編集</button></div>').join('');
+let entries=state.logs.map((l,i)=>({l,i})).filter(({l})=>l.day===day).reverse().map(({l,i})=>logRow(i,'div','entry','<input class="logSelect" type="checkbox" value="'+i+'" aria-label="'+safe(book(l.book)?.title)+'の記録を選択"><div><strong>'+safe(book(l.book)?.title)+'</strong><span class="meta">目標 '+l.goal+'分　'+(shortfall(l.ms,l.goal)||'超過 '+duration(Math.max(0,l.ms-l.goal*60000)))+'</span></div><b>'+duration(l.ms)+'</b>')).join('');
 ui.innerHTML='<div class="heroRail" id="heroRail" tabindex="0" aria-label="読書時間の切り替え。左右にスワイプ"><section class="hero"><h1>読書の記録</h1><p class="date">'+(now.getMonth()+1)+'月'+now.getDate()+'日　今日の読書時間</p><div class="row"><div class="metric"><strong>'+duration(total(todayRows)).replace(/分|秒/,'')+'</strong><small>'+ (total(todayRows)>0&&total(todayRows)<60000?'秒':'分')+'</small></div>'+(streak()>=2?'<b class="stamp">'+streak()+'日連続</b>':'')+'</div>'+dailyPanel(total(todayRows),dateKey(now))+'</section>'+totalPanel()+'</div><button class="primary" data-act="shelf">本棚へ移動</button><section class="section"><div class="row"><h2>'+month.getFullYear()+'年 '+(month.getMonth()+1)+'月</h2><div class="month"><button aria-label="前の月" data-act="prevMonth">‹</button><button aria-label="次の月" data-act="nextMonth">›</button></div></div><div class="cal">'+cells+'</div></section><h2>'+Number(day.slice(5,7))+'月'+Number(day.slice(-2))+'日の記録</h2>'+(entries||'<p class="meta">この日の記録はまだありません。</p>')+(entries?'<button class="secondary" data-act="deleteLogs">選択した記録を削除</button>':'')+'<button class="secondary" data-act="backup">保存・引き継ぎ</button>'}
 const statusLabels={reading:'通読中',unread:'積読',finished:'読了'};let shownStatuses=new Set(Object.keys(statusLabels));
 function lastReadDay(id){return state.logs.filter(l=>l.book===id&&l.day<=dateKey(today())).map(l=>l.day).sort().at(-1)||null}
@@ -224,6 +224,63 @@ function shortfall(ms,goal){
   const missing=Math.ceil((goal*60000-ms)/60000);
   return missing>0 ? '<span style="color:#ab3030">-'+missing+'分</span>' : '';
 }
+function logRow(index,tag,layout,content){
+  return '<'+tag+' class="logSwipe"><div class="logFace '+layout+'" data-log="'+index+'" tabindex="0">'+content+'</div></'+tag+'>';
+}
+function editReadingRow(face){
+  logOrigin=view;
+  editingLog=Number(face.dataset.log);
+  moveView('editLog');
+}
+let dragLog=null,lastLogTap=null;
+ui.addEventListener('pointerdown',e=>{
+  const face=e.target.closest('[data-log]');
+  if(!e.isPrimary||e.button!==0||!face||e.target.closest('input'))return;
+  dragLog={face,id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};
+});
+ui.addEventListener('pointermove',e=>{
+  const drag=dragLog;
+  if(!drag||drag.id!==e.pointerId)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.horizontal){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+    lastLogTap=null;
+    if(dx>=0||Math.abs(dy)>=-dx){dragLog=null;return}
+    drag.horizontal=true;
+    drag.face.setPointerCapture(e.pointerId);
+    drag.face.classList.add('dragging');
+  }
+  drag.face.style.transform='translateX('+Math.max(-drag.face.clientWidth,Math.min(0,dx))+'px)';
+});
+function finishLogGesture(e){
+  const drag=dragLog;
+  if(!drag||drag.id!==e.pointerId)return;
+  dragLog=null;
+  const face=drag.face;
+  face.classList.remove('dragging');
+  face.style.transform='';
+  if(e.type==='pointercancel'){lastLogTap=null;return}
+  const distance=drag.x-e.clientX;
+  if(drag.horizontal){
+    if(distance>=Math.min(110,face.clientWidth*.36)&&confirm('この読書記録を削除しますか？')){
+      state.logs.splice(Number(face.dataset.log),1);
+      persist();render();
+    }
+    return;
+  }
+  if(e.pointerType==='mouse'||Math.abs(distance)>8||Math.abs(e.clientY-drag.y)>8)return;
+  if(lastLogTap?.face===face&&e.timeStamp-lastLogTap.time<380){lastLogTap=null;editReadingRow(face)}
+  else lastLogTap={face,time:e.timeStamp};
+}
+ui.addEventListener('pointerup',finishLogGesture);
+ui.addEventListener('pointercancel',finishLogGesture);
+ui.addEventListener('dblclick',e=>{
+  const face=e.target.closest('[data-log]');
+  if(face&&!e.target.closest('input'))editReadingRow(face);
+});
+ui.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.matches('[data-log]'))editReadingRow(e.target);
+});
 let editingLog=null, logOrigin='home';
 function editLog(){
  const row=state.logs[editingLog],mins=Math.floor(row.ms/60000),secs=Math.floor(row.ms/1000)%60;
@@ -237,7 +294,7 @@ function bookHistory(id){
     const [,month,day]=row.day.split('-');
     const amount=row.pages==null?'':row.pages+'ページ · ';
     const progress=row.endPage==null?'ページ未記録':amount+'p.'+row.endPage+'まで';
-    return '<li><time datetime="'+row.day+'">'+Number(month)+'月'+Number(day)+'日</time><b>'+duration(row.ms)+' '+shortfall(row.ms,row.goal)+'</b><span>'+progress+'</span><button data-edit-log="'+state.logs.indexOf(row)+'">編集</button></li>';
+    return logRow(state.logs.indexOf(row),'li','bookLogLine','<time datetime="'+row.day+'">'+Number(month)+'月'+Number(day)+'日</time><b>'+duration(row.ms)+' '+shortfall(row.ms,row.goal)+'</b><span>'+progress+'</span>');
   }).join('');
   return '<section class="bookLog"><h2>読書ログ</h2>'+(rows?'<ul>'+rows+'</ul>':'<p class="meta">読み終えると、ここに記録が残ります。</p>')+'</section>';
 }
