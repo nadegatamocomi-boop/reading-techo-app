@@ -17,20 +17,32 @@ window.BookMetadata=(()=>{
  function isbn13(value){const s=String(value||'').replace(/[-\s]/g,'').toUpperCase();if(/^\d{13}$/.test(s))return s;if(!/^\d{9}[\dX]$/.test(s))return '';const base='978'+s.slice(0,9);return base+(10-[...base].reduce((a,n,i)=>a+Number(n)*(i%2?3:1),0)%10)%10}
  function mergeBooks(groups){const merged=[];for(const b of groups.flat()){
   const existing=merged.find(x=>x.isbn&&b.isbn?x.isbn===b.isbn:normalize(x.title)===normalize(b.title)&&normalize(x.author)===normalize(b.author));
-  if(!existing){merged.push({...b,providers:[b.provider]});continue}
-  for(const field of ['image','summary','isbn','source'])if(!existing[field]&&b[field])existing[field]=b[field];if(!existing.providers.includes(b.provider))existing.providers.push(b.provider);
+  if(!existing){merged.push({...b,providers:b.providers?[...b.providers]:[b.provider]});continue}
+  for(const field of ['image','summary','isbn','source'])if(!existing[field]&&b[field])existing[field]=b[field];for(const provider of b.providers||[b.provider])if(!existing.providers.includes(provider))existing.providers.push(provider);
  }return merged}
- async function search(term,{signal}={}){
-  async function load(url){const controller=new AbortController(),abort=()=>controller.abort();if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,6500);try{const r=await fetch(url,{signal:controller.signal});if(!r.ok)throw Error('search '+r.status);return await r.json()}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}}
+ function openBdBooks(data,requested){return (Array.isArray(data)?data:[]).flatMap((record,i)=>{const b=record?.summary;if(!b?.title)return [];const isbn=isbn13(b.isbn||requested[i]);if(!requested.includes(isbn))return [];return [{title:b.title,author:b.author||'',image:https(b.cover),summary:plain((record.onix?.CollateralDetail?.TextContent||[]).map(x=>x.Text||'').join('\n')),isbn,source:'',provider:'openBD'}]})}
+ function ndlBooks(text){const doc=new DOMParser().parseFromString(text,'application/xml');if(doc.querySelector('parsererror')||!doc.querySelector('rss'))throw Error('NDL response');return [...doc.querySelectorAll('item')].flatMap(item=>{
+  const isbn=isbn13([...item.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/','identifier')].find(e=>(e.getAttributeNS('http://www.w3.org/2001/XMLSchema-instance','type')||'').endsWith(':ISBN'))?.textContent);
+  if(!isbn)return [];const title=item.querySelector('title')?.textContent||'';const authors=[...item.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/','creator')].map(e=>{let s=e.textContent.replace(/[,，]?\s*\d{4}[-－–].*$/,'').trim();return /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\s,，、]+$/u.test(s)?s.replace(/[\s,，、]/g,''):s.replace(/[,，]\s*/g,' ')});
+  return title?[{title,author:[...new Set(authors)].join(' / '),image:'',summary:'',isbn,source:https(item.querySelector('link')?.textContent),provider:'国立国会図書館'}]:[];
+ })}
+ async function search(term,{signal,onUpdate}={}){
+  async function load(url,format='json',timeout=6500){const controller=new AbortController(),abort=()=>controller.abort();if(signal?.aborted)abort();else signal?.addEventListener('abort',abort,{once:true});const timer=setTimeout(abort,timeout);try{const r=await fetch(url,{signal:controller.signal});if(!r.ok)throw Error('search '+r.status);return format==='text'?await r.text():await r.json()}finally{clearTimeout(timer);signal?.removeEventListener('abort',abort)}}
   const apple=new URL('https://itunes.apple.com/search');apple.search=new URLSearchParams({term,country:'jp',entity:'ebook',limit:'20'});
   const google=new URL('https://www.googleapis.com/books/v1/volumes');google.search=new URLSearchParams({q:term,printType:'books',maxResults:'20',orderBy:'relevance'});
   const providers=['Apple Books','Google Books'];
-  const results=await Promise.allSettled([
+  const partial=[];const results=await Promise.allSettled([
    load(apple).then(d=>(d.results||[]).filter(b=>b.trackName).map(b=>({title:b.trackName,author:b.artistName||'',image:cover(https(b.artworkUrl100)),source:https(b.trackViewUrl),summary:plain(b.description),isbn:'',provider:providers[0]}))),
-   load(google).then(d=>(d.items||[]).filter(b=>b.volumeInfo?.title).map(({volumeInfo:b})=>({title:b.title+(b.subtitle?'：'+b.subtitle:''),author:(b.authors||[]).join(' / '),image:https(b.imageLinks?.thumbnail||b.imageLinks?.smallThumbnail),source:https(b.infoLink||b.canonicalVolumeLink),summary:plain(b.description),isbn:isbn13((b.industryIdentifiers||[]).find(x=>x.type==='ISBN_13')?.identifier||(b.industryIdentifiers||[]).find(x=>x.type==='ISBN_10')?.identifier),provider:providers[1]})))
-  ]);
+   load(google).then(d=>(d.items||[]).filter(b=>b.volumeInfo?.title).map(({volumeInfo:b})=>({title:b.title+(b.subtitle?'：'+b.subtitle:''),author:(b.authors||[]).join(' / '),image:https(b.imageLinks?.thumbnail||b.imageLinks?.smallThumbnail),source:https(b.infoLink||b.canonicalVolumeLink),summary:plain(b.description),isbn:isbn13((b.industryIdentifiers||[]).find(x=>x.type==='ISBN_13')?.identifier||(b.industryIdentifiers||[]).find(x=>x.type==='ISBN_10')?.identifier),provider:providers[1]}))),
+   (async()=>{const candidate=isbn13(term.replace(/^ISBN(?:-1[03])?\s*:?\s*/i,''));const direct=/^\d{13}$/.test(candidate);providers.push(direct?'openBD':'国立国会図書館');if(direct)return openBdBooks(await load('https://api.openbd.jp/v1/get?isbn='+candidate),[candidate]);
+    const ndl=new URL('https://ndlsearch.ndl.go.jp/api/opensearch');ndl.search=new URLSearchParams({any:term,dpid:'iss-ndl-opac-national',cnt:'10'});return ndlBooks(await load(ndl,'text',9000));})()
+  ].map((job,i)=>job.then(books=>{partial[i]=books;if(!signal?.aborted&&onUpdate)onUpdate(mergeBooks(partial.filter(Boolean)));return books})));
   if(signal?.aborted)throw new DOMException('検索を中止しました','AbortError');
-  return {books:mergeBooks(results.map(r=>r.status==='fulfilled'?r.value:[])),failed:providers.filter((_,i)=>results[i].status==='rejected')};
+  let books=mergeBooks(results.map(r=>r.status==='fulfilled'?r.value:[]));const failed=providers.filter((_,i)=>results[i].status==='rejected');
+  const isbns=[...new Set(books.filter(b=>b.isbn&&!b.providers.includes('openBD')).map(b=>b.isbn))].slice(0,20);
+  if(isbns.length){if(!providers.includes('openBD'))providers.push('openBD');try{const extra=openBdBooks(await load('https://api.openbd.jp/v1/get?isbn='+isbns.join(','),'json',2500),isbns);books=mergeBooks([books,extra])}catch{if(!failed.includes('openBD'))failed.push('openBD')}}
+  if(signal?.aborted)throw new DOMException('検索を中止しました','AbortError');
+  return {books,failed,unavailable:results.every(r=>r.status==='rejected')};
  }
  return {plain,cover,summary,search};
 })();
