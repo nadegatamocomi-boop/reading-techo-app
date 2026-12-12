@@ -375,7 +375,7 @@ case 'start':{let input=ui.querySelector('#goal');if(!input.value||!input.report
 case 'pause':{let t=state.timer;if(t.since===null)t.since=Date.now();else{t.acc=elapsed();t.since=null}timer();persist();break}
 case 'returnTimer':delete state.timer.stoppedAt;moveView('timer');persist();break;
 case 'finish':{let t=state.timer;t.acc=elapsed();t.since=null;t.stoppedAt=Date.now();moveView('endReading');persist();break}}};
-</script><script src="./backup.js?v=20261212"></script><script src="./book-metadata.js?v=20261212-search3"></script><script src="./app-v2.js?v=20261212-stock-aspect1"></script><script>render();setInterval(()=>{if(state.timer)tick()},250);
+</script><script src="./backup.js?v=20261212"></script><script src="./book-metadata.js?v=20261212-search3"></script><script src="./app-v2.js?v=20261212-stock-speed1"></script><script>render();setInterval(()=>{if(state.timer)tick()},250);
 </script></body></html>
 
 

@@ -25,6 +25,9 @@ const palette=[['#204caf','#fff6df'],['#657a5b','#fff6df'],['#c7b4df','#252025']
 const bridge=parent.ReadingStockBridge, key='reading-techo-stock-ui-v2',stockTags=[];let books=bridge.read();const persist=()=>bridge.save(books);
 let list=bridge.getListMode(),offset=0,velocity=0,last=0,pointer=null,selected=null,active=[],tiles=[],twins=[],layout={},resumeAt=0,buildVersion=0,coverWait=null;
 const coverRatios=new Map();
+// Automatic drift differs subtly by row; gesture displacement stays shared.
+const rowDrift=[0,0,0,0];
+function rowSpeed(row){return .88+row*.12}
 function coverRatio(b){return coverRatios.get(b.image)||1/1.327}
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function el(tag,txt,cls){const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e}
@@ -74,9 +77,9 @@ renderList();$('.empty').hidden=active.length>0;$('.empty').textContent='「＋�
 const ready=()=>{if(version!==buildVersion||!flow.isConnected)return;clearTimeout(coverWait);measure();flow.classList.remove('coversLoading')};coverWait=setTimeout(ready,1800);Promise.allSettled(tiles.map(t=>t.querySelector('img')).filter(Boolean).map(img=>img.decode?img.decode():Promise.resolve())).then(ready)}
 function measure(){const w=$('#area').clientWidth,h=$('#area').clientHeight;if(!w||!h)return;let lanes=Math.max(1,Math.min(4,Math.ceil(active.length/3),h<340?2:4));const ratios=active.map(coverRatio);const bandFor=n=>Math.min(h/n,w/2*1.327);const rowWidths=n=>Array.from({length:n},(_,row)=>ratios.reduce((sum,ratio,i)=>sum+(i%n===row?ratio*bandFor(n):0),0));while(lanes>1&&Math.min(...rowWidths(lanes))<w)lanes--;const band=bandFor(lanes),bw=band/1.327,rows=Array.from({length:lanes},()=>({width:0,first:0}));const placements=active.map((b,i)=>{const row=i%lanes,width=band*ratios[i],start=rows[row].width;rows[row].width+=width;if(!start)rows[row].first=width;for(const tile of [tiles[i],twins[i]]){tile.style.width=width+'px';tile.style.height=band+'px'}return {row,width,start}});layout={w,h,lanes,bw,band,rows,placements,top:(h-band*lanes)/2};draw()}
 function draw(){const {w,lanes,band,rows,placements,top}=layout;if(!band||list)return;tiles.forEach((tile,i)=>{const {row,width,start}=placements[i],period=rows[row].width,shift=lanes>1&&row%2===0?rows[row].first/2:0,scrollable=period>=w;
-const pos=start+shift-offset,x=scrollable?((pos+width)%period+period)%period-width:start+(w-period)/2,y=top+row*band;
+const pos=start+shift-offset-rowDrift[row],x=scrollable?((pos+width)%period+period)%period-width:start+(w-period)/2,y=top+row*band;
 tile.style.transform='translate('+x+'px,'+y+'px)';const twin=twins[i];twin.hidden=!scrollable;twin.style.transform='translate('+(x+period)+'px,'+y+'px)';})}
-function frame(t){const dt=Math.min((t-last)/1000,.04);last=t;if(!list&&!flow.classList.contains('coversLoading')&&!sheet.open&&!pointer&&t>resumeAt&&active.length){const base=reduced.matches?0:16;velocity=base+(velocity-base)*Math.exp(-2*dt);offset+=velocity*dt;draw()}requestAnimationFrame(frame)}
+function frame(t){const dt=Math.min((t-last)/1000,.04);last=t;if(!list&&!flow.classList.contains('coversLoading')&&!sheet.open&&!pointer&&t>resumeAt&&active.length){const base=reduced.matches?0:16;velocity=base+(velocity-base)*Math.exp(-2*dt);offset+=velocity*dt;rowDrift.forEach((value,row)=>rowDrift[row]=value+base*(rowSpeed(row)-1)*dt);draw()}requestAnimationFrame(frame)}
 flow.onpointerdown=e=>{if(pointer||e.button!==0)return;pointer={id:e.pointerId,start:e.clientX,x:e.clientX,t:e.timeStamp,v:0,moved:false,book:e.target.closest('.volume')?.dataset.id};flow.setPointerCapture(e.pointerId);velocity=0};
 flow.onpointermove=e=>{if(pointer?.id!==e.pointerId)return;const p=pointer,dx=e.clientX-p.x;if(Math.abs(e.clientX-p.start)>5)p.moved=true;if(p.moved){offset-=dx;p.v=Math.max(-1400,Math.min(1400,-dx*1000/Math.max(8,e.timeStamp-p.t)));draw()}p.x=e.clientX;p.t=e.timeStamp};
 flow.onpointerup=e=>{if(pointer?.id!==e.pointerId)return;const p=pointer;pointer=null;if(!p.moved&&p.book){openBook(active.find(b=>b.id===p.book))}else velocity=e.timeStamp-p.t<110?p.v:0};
