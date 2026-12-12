@@ -4,11 +4,11 @@ let connection;
 try { connection=JSON.parse(localStorage.getItem(backupKey)) } catch { connection=null }
 let backupBusy=false, retryTimer, retryDelay=1500, backupMessage='';
 if(connection && connection.pathVersion!==2){connection.sha=null;connection.digest=null;connection.needsRestore=true;connection.pathVersion=2;localStorage.setItem(backupKey,JSON.stringify(connection));}
-const snapshot=()=>JSON.stringify({format:'reading-pocket',version:1,books:state.books,logs:state.logs,recent:state.recent,goal:state.goal});
+const snapshot=()=>JSON.stringify({format:'reading-pocket',version:2,books:state.books,logs:state.logs,recent:state.recent,goal:state.goal,stock:state.stock||[]});
 function parseBackup(raw){
   const d=JSON.parse(raw), validInt=v=>Number.isSafeInteger(v)&&v>=0;
   function check(condition){if(!condition)throw Error('読書手帖の有効なバックアップを選んでください。')}
-  check(d?.format==='reading-pocket'&&d.version===1&&Array.isArray(d.books)&&Array.isArray(d.logs));
+  check(d?.format==='reading-pocket'&&[1,2].includes(d.version)&&Array.isArray(d.books)&&Array.isArray(d.logs));
   const ids=new Set();
   for(const b of d.books){
     check(b&&typeof b.id==='string'&&/^[\w-]+$/.test(b.id)&&!ids.has(b.id)&&typeof b.title==='string'&&typeof b.author==='string'&&validInt(b.color)&&typeof b.done==='boolean');
@@ -18,7 +18,7 @@ function parseBackup(raw){
   }
   check(((d.books.length===0 && d.recent===null) || ids.has(d.recent)) && validInt(d.goal)&&d.goal>0&&d.goal<=1440);
   for(const l of d.logs)check(l&&ids.has(l.book)&&/^\d{4}-\d{2}-\d{2}$/.test(l.day)&&Number.isFinite(l.ms)&&l.ms>=0&&validInt(l.goal)&&[l.endPage,l.pages].every(v=>v==null||validInt(v)));
-  return {books:d.books,logs:d.logs,recent:d.recent,goal:d.goal,timer:null};
+  const stock=d.stock??[];check(Array.isArray(stock));const stockIds=new Set();for(const b of stock){check(b&&typeof b.id==='string'&&/^[\w-]+$/.test(b.id)&&!stockIds.has(b.id)&&typeof b.title==='string'&&b.title.trim()&&typeof b.author==='string'&&validInt(b.color)&&Array.isArray(b.tags)&&b.tags.every(t=>typeof t==='string')&&typeof (b.summary??'')==='string');check(!b.image||(typeof b.image==='string'&&/^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(b.image)));check(!b.source||(typeof b.source==='string'&&b.source.startsWith('https://')));check(b.addedAt==null||validInt(b.addedAt));check(b.manualRank==null||Number.isFinite(b.manualRank));stockIds.add(b.id)}return {books:d.books,logs:d.logs,recent:d.recent,goal:d.goal,stock,timer:null};
 }
 function backupStatus(msg){backupMessage=msg;const el=document.getElementById('backupStatus');if(el)el.textContent=msg}
 function exportBackup(){
@@ -28,11 +28,11 @@ function exportBackup(){
 function restoreSnapshot(raw){
   const restored=parseBackup(raw);
   if(state.timer)throw Error('計測を保存してから復元してください。');
-  if(!confirm('本棚'+restored.books.length+'冊と読書ログ'+restored.logs.length+'件で、この端末のデータを置き換えますか？'))return false;
+  if(!confirm('本棚'+restored.books.length+'冊と読書ログ'+restored.logs.length+'件、積読ストック'+restored.stock.length+'冊で、この端末のデータを置き換えますか？'))return false;
   localStorage.setItem(key,JSON.stringify(restored));state=restored;active=null;moveView('home');return true;
 }
 function backupPanel(){
-  ui.innerHTML='<button class="back" data-act="home">‹ 読書の記録</button><h1>バックアップ</h1><h2>ファイルで引き継ぐ</h2><p>本棚・写真・読書ログをまとめて保存します。</p><button class="secondary" id="exportData">ファイルに書き出す</button><label>ファイルから復元<input id="importData" type="file" accept=".json,application/json"></label><section class="section" style="padding:12px"><h2>非公開GitHubに自動保存</h2><p class="meta">非公開リポジトリの 06_inputs/reading-app に保存します。アクセストークンはそのリポジトリだけに Contents の読み書きを許可し、このiPhoneのブラウザに保存します。</p><form id="connectGit"><label>所有者 / リポジトリ<input id="repoName" placeholder="owner/reading-backup" required></label><label>Fine-grained token<input id="repoToken" type="password" autocomplete="off" required></label><button class="primary">接続してバックアップを確認</button></form><div id="connectedGit" hidden><p id="repoLabel"></p><button class="secondary" id="pushGit">今すぐバックアップ</button><button class="secondary" id="pullGit">GitHubから復元</button><button class="secondary" id="unlinkGit">この端末の接続を解除</button></div><p id="backupStatus" role="status"></p></section>';
+  ui.innerHTML='<button class="back" data-act="home">‹ 読書の記録</button><h1>バックアップ</h1><h2>ファイルで引き継ぐ</h2><p>本棚・表紙・読書ログ・積読ストックとタグをまとめて保存します。</p><button class="secondary" id="exportData">ファイルに書き出す</button><label>ファイルから復元<input id="importData" type="file" accept=".json,application/json"></label><section class="section" style="padding:12px"><h2>非公開GitHubに自動保存</h2><p class="meta">非公開リポジトリの 06_inputs/reading-app に保存します。アクセストークンはそのリポジトリだけに Contents の読み書きを許可し、このiPhoneのブラウザに保存します。</p><form id="connectGit"><label>所有者 / リポジトリ<input id="repoName" placeholder="owner/reading-backup" required></label><label>Fine-grained token<input id="repoToken" type="password" autocomplete="off" required></label><button class="primary">接続してバックアップを確認</button></form><div id="connectedGit" hidden><p id="repoLabel"></p><button class="secondary" id="pushGit">今すぐバックアップ</button><button class="secondary" id="pullGit">GitHubから復元</button><button class="secondary" id="unlinkGit">この端末の接続を解除</button></div><p id="backupStatus" role="status"></p></section>';
   const el=id=>document.getElementById(id);
   for(const id of ['repoName','repoToken']){el(id).addEventListener('focus',()=>{setTimeout(()=>{if(document.activeElement===el(id))el(id).scrollIntoView({block:'center',behavior:'smooth'})},350)})}
   el('exportData').onclick=exportBackup;
