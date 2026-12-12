@@ -69,3 +69,30 @@ button,input,select{font:inherit}button{color:var(--ink)}button:focus-visible{ou
 .homeView .cal .day.picked{outline:1.5px solid #285848;outline-offset:-2px}
 .homeView .cal .day.picked:not(.read){background:var(--lemon)}
 @media(max-width:360px){.homeView .summaryCard{padding:18px 14px 15px}.homeView .summaryMeta{font-size:21px}.homeView .summaryNumber strong{font-size:52px}.homeView .summaryNumber small{font-size:14px}.homeView .summaryTrivia{padding:10px}.homeView .calendarHeader{margin:-12px -12px 10px;padding:8px 11px}.homeView .calendarHeader h2{font-size:21px}}
+
+/* Library tabs fit the available screen; only their own horizontal/list areas scroll. */
+html.fixedLibraryView,html.fixedLibraryView body{height:100%;overflow:hidden;overscroll-behavior-y:none}
+.app.shelfView,.app.stockView{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.shelfView .mast,.stockView .mast{flex:none;margin-bottom:10px}
+.shelfView #screen{flex:1;min-height:0;display:flex;flex-direction:column}
+.shelfView .shelfTools{flex:none;margin:0 0 8px;gap:6px}
+.shelfView .shelfTools .shelfFilters{flex:0 1 auto;margin:0 0 0 auto;gap:4px}
+.shelfView .shelfFilters button,.shelfView .shelfTools>button{min-height:36px;padding:4px 9px;font-size:12px}
+.shelfView .books{flex:1;min-height:0;margin:0}
+.shelfView .books .page{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));height:100%;padding-bottom:4px}
+.shelfView .shelfRow{min-height:0;padding:7px 6px 6px;align-items:stretch;gap:6px}
+.shelfView .slot,.shelfView .slot button{height:100%;min-height:0}
+.shelfView .slot button{justify-content:flex-end}
+.shelfView .bookTitleSlot{flex:none;height:35.1px}
+.shelfView .bookTitle{font-size:13px;line-height:1.35}
+.shelfView .bookAuthor{flex:none;font-size:11px;height:15px;min-height:15px;line-height:15px;margin-top:0}
+.shelfView .slot .cover{flex:1;min-height:0;height:auto;max-height:128px;margin:3px auto 0}
+.shelfView .pager{flex:none;margin:3px 0 4px;gap:10px;font-size:14px}
+.shelfView .pager button{min-height:32px;padding:2px 8px}
+.shelfView #screen>[data-act=add]{flex:none;min-height:44px;padding:8px 12px;margin:0 4px 0 0;width:calc(100% - 4px);font-size:14px}
+.shelfView #screen>.hint{flex:none;margin:0 0 6px;padding:6px 8px;font-size:12px}
+.stockView{padding-inline:0;box-shadow:none}
+.stockView .mast,.stockView .resumeReading{margin-inline:clamp(16px,5vw,28px)}
+.stockView #screen{display:flex;flex:1;min-height:0;width:100%;overflow:hidden}
+.stockView .stockFrame{flex:1;min-height:0;height:100%;width:100%;border:0;outline:0;box-shadow:none}
+@media(max-height:650px){.shelfView .mast,.stockView .mast{margin-bottom:6px}.shelfView .shelfTools{margin-bottom:5px}.shelfView .shelfRow{padding-top:4px}.shelfView .bookTitleSlot{height:32.4px}.shelfView .bookTitle{font-size:12px}.shelfView .bookAuthor{font-size:10px;height:13px;min-height:13px;line-height:13px}.shelfView .shelfFilters button,.shelfView .shelfTools>button{min-height:32px;padding:3px 8px}.shelfView .pager{margin:2px 0}.shelfView .pager button{min-height:28px}}
