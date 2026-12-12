@@ -322,7 +322,7 @@ function sourceLink(b){
   const link=b.source||sampleEdition(b)?.link;
   return link?'<a class="meta" target="_blank" rel="noopener" href="'+safe(link)+'">Apple Booksで版を確認</a>':'';
 }
-function add(){ui.innerHTML='<button class="back" data-act="shelf">‹ 本を選ぶ</button><h1>本を追加</h1><button class="secondary" data-act="scan">バーコードで本を追加</button><div class="barcodeArea" id="barcodeArea" hidden><p class="meta">本の裏表紙にある ISBN（978 または 979 で始まる番号）を枠内に映してください。</p><video id="barcodeVideo" class="barcodeVideo" playsinline muted></video><p class="meta" id="barcodeStatus" role="status"></p><button class="secondary" data-act="stopScan">カメラを閉じる</button></div><label for="search">書名・著者で検索</label><input id="search" placeholder="例　宮沢賢治"><small class="meta">Apple Booksの収録版を検索します。</small><button class="secondary" data-act="lookup">検索する</button><div id="hits" aria-live="polite"></div><details class="manualEntry"><summary>書名を手入力して追加</summary><form id="manual"><label for="title">手入力の書名</label><input maxlength="180" id="title"><label for="img">表紙の写真（任意）</label><input type="file" accept="image/*" id="img"><button class="primary" type="submit">手入力の本を追加</button></form></details>';const field=ui.querySelector('#search');field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)search()};if(coverTarget||scanCoverBook){field.value=scanCoverBook?scanCoverBook.title:book(coverTarget).title;ui.querySelector('h1').textContent='表紙を選ぶ';if(scanCoverBook){const back=ui.querySelector('.back');back.dataset.act='returnScanConfirm';back.textContent='‹ 本の確認に戻る';ui.querySelector('#hits').insertAdjacentHTML('afterend','<button type="button" class="secondary" data-act="skipScanCover">表紙なしで続ける</button>')}ui.querySelector('.manualEntry').hidden=true;ui.querySelector('[data-act=scan]').hidden=true;search()}ui.querySelector('#manual').onsubmit=async e=>{e.preventDefault();let title=ui.querySelector('#title').value.trim(),file=ui.querySelector('#img').files[0];if(!title){note.textContent='手入力で追加する場合は、書名を入力してください。';ui.querySelector('#title').focus();return}try{let pic=file?await readImage(file):'';register(title,'',pic)}catch{note.textContent='画像を読み込めませんでした。別の写真を選んでください。'}}}
+function add(){ui.innerHTML='<button class="back" data-act="shelf">‹ 本を選ぶ</button><h1>本を追加</h1><button class="secondary" data-act="scan">バーコードで本を追加</button><div class="barcodeArea" id="barcodeArea" hidden><p class="meta">本の裏表紙にある ISBN（978 または 979 で始まる番号）を枠内に映してください。</p><video id="barcodeVideo" class="barcodeVideo" playsinline muted></video><p class="meta" id="barcodeStatus" role="status"></p><button class="secondary" data-act="stopScan">カメラを閉じる</button></div><label for="search">書名・著者で検索</label><input id="search" placeholder="例　宮沢賢治"><small class="meta">Apple Books・Google Booksから検索します。</small><button class="secondary" data-act="lookup">検索する</button><div id="hits" aria-live="polite"></div><details class="manualEntry"><summary>書名を手入力して追加</summary><form id="manual"><label for="title">手入力の書名</label><input maxlength="180" id="title"><label for="img">表紙の写真（任意）</label><input type="file" accept="image/*" id="img"><button class="primary" type="submit">手入力の本を追加</button></form></details>';const field=ui.querySelector('#search');field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)search()};if(coverTarget||scanCoverBook){field.value=scanCoverBook?scanCoverBook.title:book(coverTarget).title;ui.querySelector('h1').textContent='表紙を選ぶ';if(scanCoverBook){const back=ui.querySelector('.back');back.dataset.act='returnScanConfirm';back.textContent='‹ 本の確認に戻る';ui.querySelector('#hits').insertAdjacentHTML('afterend','<button type="button" class="secondary" data-act="skipScanCover">表紙なしで続ける</button>')}ui.querySelector('.manualEntry').hidden=true;ui.querySelector('[data-act=scan]').hidden=true;search()}ui.querySelector('#manual').onsubmit=async e=>{e.preventDefault();let title=ui.querySelector('#title').value.trim(),file=ui.querySelector('#img').files[0];if(!title){note.textContent='手入力で追加する場合は、書名を入力してください。';ui.querySelector('#title').focus();return}try{let pic=file?await readImage(file):'';register(title,'',pic)}catch{note.textContent='画像を読み込めませんでした。別の写真を選んでください。'}}}
 async function search(){
  const field=ui.querySelector('#search'), result=ui.querySelector('#hits'), term=field.value.trim();
  request?.abort();found=[];result.textContent='';
@@ -331,14 +331,11 @@ async function search(){
  const timeout=setTimeout(()=>controller.abort(),10000);
  result.textContent='検索中…';
  try{
-   const url=new URL('https://itunes.apple.com/search');
-   url.search=new URLSearchParams({term,country:'jp',entity:'ebook',limit:'15'});
-   const response=await fetch(url,{signal:controller.signal});
-   if(!response.ok)throw Error();
-   const data=await response.json();
-   if(request!==controller||!result.isConnected)return;
-   found=data.results.filter(b=>b.trackName).map(b=>({title:b.trackName,author:b.artistName||'',image:BookMetadata.cover(b.artworkUrl100||''),source:b.trackViewUrl||'',summary:BookMetadata.plain(b.description||'')}));
-   result.innerHTML=found.map((b,i)=>'<button type="button" class="entry searchHit" data-hit="'+i+'">'+(b.image?'<img alt="" width="44" height="58" onerror="this.hidden=true" src="'+safe(b.image)+'">':'')+'<span><b>'+safe(b.title)+'</b><br><small>'+safe(b.author)+'</small></span></button>').join('')||'候補が見つかりませんでした。'+(coverTarget?'写真も指定できます。':'書名を手入力できます。');
+   const data=await BookMetadata.search(term,{signal:controller.signal});
+   if(request!==controller||!result.isConnected||field.value.trim()!==term)return;
+   found=data.books;
+   result.innerHTML=found.map((b,i)=>'<button type="button" class="entry searchHit" data-hit="'+i+'">'+(b.image?'<img alt="" width="44" height="58" onerror="this.hidden=true" src="'+safe(b.image)+'">':'')+'<span><b>'+safe(b.title)+'</b><br><small>'+safe(b.author)+'</small><br><small class="meta">'+safe(b.providers.join('・'))+'</small></span></button>').join('')||(data.failed.length===2?'検索サービスに接続できませんでした。書名を手入力して追加できます。':'候補が見つかりませんでした。'+(coverTarget?'写真も指定できます。':'書名を手入力できます。'));
+   if(data.failed.length===1)result.insertAdjacentHTML('beforeend','<p class="meta" role="status">'+safe(data.failed[0])+'の結果は取得できませんでした。取得できた候補を表示しています。</p>');
  }catch{if(request===controller&&result.isConnected)result.textContent='検索に接続できませんでした。時間をおいて再検索できます。'}finally{clearTimeout(timeout)}
 }
 let barcodeReader=null,barcodeSession=0;
@@ -374,7 +371,7 @@ case 'start':{let input=ui.querySelector('#goal');if(!input.value||!input.report
 case 'pause':{let t=state.timer;if(t.since===null)t.since=Date.now();else{t.acc=elapsed();t.since=null}timer();persist();break}
 case 'returnTimer':delete state.timer.stoppedAt;moveView('timer');persist();break;
 case 'finish':{let t=state.timer;t.acc=elapsed();t.since=null;t.stoppedAt=Date.now();moveView('endReading');persist();break}}};
-</script><script src="./backup.js?v=20261212"></script><script src="./book-metadata.js?v=20261212-stock2"></script><script src="./app-v2.js?v=20261212-home1"></script><script>render();setInterval(()=>{if(state.timer)tick()},250);
+</script><script src="./backup.js?v=20261212"></script><script src="./book-metadata.js?v=20261212-search1"></script><script src="./app-v2.js?v=20261212-home1"></script><script>render();setInterval(()=>{if(state.timer)tick()},250);
 </script></body></html>
 
 
