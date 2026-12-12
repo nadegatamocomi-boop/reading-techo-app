@@ -11,6 +11,8 @@ html,body{height:100%;overflow:hidden}main{height:100%;min-height:0}header{paddi
 @media(prefers-reduced-motion:no-preference){.listrow{animation:stockRowEnter 360ms cubic-bezier(.2,0,0,1) both;animation-delay:var(--enter-delay,0ms)}#flow .volume{animation:stockCoverEnter 420ms cubic-bezier(.2,0,0,1) both;animation-delay:var(--enter-delay,0ms)}}
 @keyframes stockCoverEnter{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
 @keyframes stockRowEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){#sheet[open]{animation:stockSheetEnter 380ms cubic-bezier(.2,0,0,1) both}#sheet[open]::backdrop{animation:stockRowFade 250ms ease-out both}}
+@keyframes stockSheetEnter{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.listrow,#flow .volume{animation:stockRowFade 120ms ease-out both}}@keyframes stockRowFade{from{opacity:0}to{opacity:1}}
 </style>
 <main><header><span id="count" hidden></span><button id="add" aria-label="本を追加">＋</button><button id="toggle">一覧</button></header>
@@ -94,5 +96,5 @@ async function getSummary(b,isbn){
  else if(status.isConnected)status.textContent=result.unavailable?'概要の取得先に接続できませんでした。後でもう一度お試しください。':'この本の概要は提供されていません。';
  }finally{summaryPending.delete(b.id)}
 }
-$('.close').onclick=()=>sheet.close();sheet.addEventListener('click',e=>{if(e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)sheet.close()});sheet.onclose=()=>{selected=null;resumeAt=performance.now()+450};$('#toggle').onclick=()=>{list=!list;bridge.setListMode(list);build()};new ResizeObserver(measure).observe($('#area'));build();requestAnimationFrame(frame);
+$('.close').onclick=()=>sheet.close();sheet.addEventListener('click',e=>{if(e.target===sheet&&e.clientY<sheet.getBoundingClientRect().top)sheet.close()});sheet.onclose=()=>{selected=null;resumeAt=performance.now()+450};$('#toggle').onclick=()=>{if(sheet.open)sheet.close();list=!list;bridge.setListMode(list);build()};new ResizeObserver(measure).observe($('#area'));build();requestAnimationFrame(frame);
 </script></html>

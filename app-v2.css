@@ -1,4 +1,6 @@
 :root{--paper:#faf8f1;--ink:#232720;--lemon:#f4e99a;--aqua:#b1ded4;color:var(--ink);background:#eeede5}
+@media(prefers-reduced-motion:no-preference){.shelfView .page.shelfEntered [data-book]{animation:shelfBookEnter 380ms cubic-bezier(.2,0,0,1) both;animation-delay:var(--enter-delay,0ms)}}
+@keyframes shelfBookEnter{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
 body{background:#eeede5;color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
 .app{max-width:560px;min-height:100dvh;padding:18px clamp(16px,5vw,28px) calc(102px + env(safe-area-inset-bottom));background:var(--paper)}
 .mast{border:0;padding-bottom:0;margin-bottom:24px}.mast .brand{font-size:26px;color:var(--ink)}.mast .tag{display:none}
