@@ -42,7 +42,7 @@ function menu(){
  ui.innerHTML='<section class="menuPage"><h1>メニュー</h1><h2>バックアップ</h2><p class="meta">'+(connection?.last?'最終保存 '+new Date(connection.last).toLocaleString('ja-JP'):'端末内に保存しています。')+'</p><button class="menuLink" data-act="backup">保存・復元の設定　→</button><button class="menuLink" id="exportFromMenu">記録を書き出す　→</button><h2>記録の整理</h2><button class="menuLink" id="manageReadingLogs">読書記録を選んで削除　→</button></section>';
  document.querySelector('#exportFromMenu').onclick=exportBackup;document.querySelector('#manageReadingLogs').onclick=()=>{moveView('home');ui.querySelectorAll('.dailyEntries .entry').forEach((row,i)=>{const log=row.querySelector('[data-log]')||row;const index=Number(log.dataset.log);if(Number.isInteger(index))row.insertAdjacentHTML('afterbegin','<input class="logSelect" type="checkbox" value="'+index+'" aria-label="記録を選択">')});ui.querySelector('.dailyEntries').insertAdjacentHTML('beforeend','<button class="secondary" data-act="deleteLogs">選択した記録を削除</button>')};
 }
-function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html"></iframe>'}
+function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html?v=20261212-stock2"></iframe>'}
 window.ReadingStockBridge={
  read:()=>JSON.parse(JSON.stringify(state.stock)),
  save:items=>{const before=state.stock;state.stock=items;if(!persist()){state.stock=before;return false}return true},
@@ -57,7 +57,7 @@ register=function(title,author,image,source,keepScanning=false,destination='time
  if(addDestination==='stock'){
   const before=JSON.stringify(state.stock);let item=state.stock.find(b=>(hit.isbn&&b.isbn===hit.isbn)||(b.title===title&&b.author===author));
   if(!item){item={id:crypto.randomUUID(),title,author,image:image||'',source:source||'',isbn:hit.isbn||'',summary:hit.summary||'',tags:[],color:state.stock.length%6,addedAt:Date.now(),manualRank:Math.min(0,...state.stock.map(b=>b.manualRank||0))-1};state.stock.unshift(item)}else if(!item.image&&image)item.image=image;
-  if(!persist()){state.stock=JSON.parse(before);return}if(keepScanning){moveView('add');startBarcode()}else{moveView('stock');note.textContent='ストックに保存しました。'}return;
+  if(!persist()){state.stock=JSON.parse(before);return}if(keepScanning){moveView('add');startBarcode()}else{moveView('stock');note.textContent=''}return;
  }
  baseRegister(title,author,image,source,keepScanning,destination);const b=book(active);if(b){if(hit.isbn)b.isbn=hit.isbn;if(hit.summary)b.summary=hit.summary;persist()}
 };
@@ -78,3 +78,19 @@ ui.addEventListener('click',e=>{
  if(b.dataset.trivia){const daily=b.dataset.trivia==='daily',ms=total(daily?state.logs.filter(l=>l.day===dateKey(today())):state.logs),f=currentFact(ms,daily);document.querySelector('#triviaContent').innerHTML='<h2>'+(daily?'今日':'累計')+'の豆知識</h2>'+f.unlocked.slice().reverse().map(x=>'<article><b>'+(daily?x[0]+'分':milestoneLabel(x[0]))+'達成 · '+safe(x[1])+'</b><p>'+safe(x[2])+'</p>'+(x[3]?'<a target="_blank" rel="noopener noreferrer" href="'+safe(x[3])+'">出典を見る ↗</a>':'')+'</article>').join('');document.querySelector('#triviaSheet').showModal();return}
  if(b.dataset.act==='stock'){e.stopImmediatePropagation();moveView('stock')}
 },true);
+
+// Search stays usable for books that are not in the provider's catalogue.
+const stockBaseAdd=add,stockBaseSearch=search;
+add=function(){stockBaseAdd();if(addDestination!=='stock')return;const field=ui.querySelector('#search');if(!field)return;
+ const wrap=document.createElement('div');wrap.className='bookSearchField';field.before(wrap);wrap.append(field);
+ const clear=document.createElement('button');clear.type='button';clear.className='clearBookSearch';clear.setAttribute('aria-label','検索文を消去');clear.textContent='×';wrap.append(clear);
+ const sync=()=>{clear.hidden=!field.value;ui.querySelector('#useSearchTitle')?.remove()};field.addEventListener('input',sync);clear.hidden=!field.value;
+ clear.onclick=()=>{request?.abort();found=[];field.value='';ui.querySelector('#hits').replaceChildren();sync();field.focus()};
+};
+search=async function(){const field=ui.querySelector('#search'),term=field?.value.trim();await stockBaseSearch();
+ if(addDestination!=='stock'||coverTarget||scanCoverBook||!term||ui.querySelector('#search')!==field||field.value.trim()!==term)return;
+ const hits=ui.querySelector('#hits');if(!hits)return;ui.querySelector('#useSearchTitle')?.remove();
+ const fallback=document.createElement('button');fallback.id='useSearchTitle';fallback.type='button';fallback.className='secondary searchTitleFallback';
+ const label=document.createElement('span');label.textContent='探している本がないとき';const title=document.createElement('strong');title.textContent='「'+term+'」で追加する';fallback.append(label,title);
+ fallback.onclick=()=>{found=[{title:term,author:'',image:'',source:'',summary:''}];moveView('confirmScan')};hits.after(fallback);
+};
