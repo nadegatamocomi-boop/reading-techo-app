@@ -8,6 +8,10 @@ document.querySelector('.app').append(nav);
 const syncStockNavHeight=()=>document.querySelector('.app').style.setProperty('--bottom-nav-height',nav.getBoundingClientRect().height+'px');
 syncStockNavHeight();
 new ResizeObserver(syncStockNavHeight).observe(nav);
+const refreshStockViewport=()=>ui.querySelector('.stockFrame')?.contentWindow?.postMessage({type:'reading-stock-viewport'},location.origin);
+window.addEventListener('resize',refreshStockViewport);
+window.visualViewport?.addEventListener('resize',refreshStockViewport);
+window.visualViewport?.addEventListener('scroll',refreshStockViewport);
 document.body.insertAdjacentHTML('beforeend','<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="icon-clean" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncA type="discrete" tableValues="0 0 0 0 0 0 0 0 0 0 0 0 1 1 1 1"/></feComponentTransfer></filter></svg><dialog id="triviaSheet"><button type="button" class="back" id="closeTrivia">閉じる</button><div id="triviaContent"></div></dialog>');
 document.querySelector('#closeTrivia').onclick=()=>document.querySelector('#triviaSheet').close();
 nav.onclick=e=>{const b=e.target.closest('[data-root]');if(!b)return;if(b.dataset.root==='stock'&&view==='stock'){const toggle=ui.querySelector('.stockFrame')?.contentDocument?.querySelector('#toggle');if(toggle)toggle.click();else stockListMode=!stockListMode;return}edit=false;moving=null;coverTarget=null;scanCoverBook=null;addDestination='shelf';moveView(b.dataset.root)};
@@ -62,8 +66,9 @@ function eraseAllLocalData(confirmed=false){
  try{keys.forEach(k=>localStorage.removeItem(k));localStorage.setItem(key,JSON.stringify(empty))}catch{try{previous.forEach(([k,v])=>localStorage.setItem(k,v))}catch{}note.textContent='削除できませんでした。ブラウザの保存設定をご確認ください。';return}
  clearTimeout(retryTimer);connection=null;backupMessage='';state=empty;stopBarcode();request?.abort();active=null;page=0;heroPage=0;stockListMode=false;edit=false;moving=null;coverTarget=null;scanCoverBook=null;addDestination='shelf';day=dateKey(today());month=new Date(today().getFullYear(),today().getMonth(),1);moveView('home');note.textContent='この端末のデータを削除しました。';
 }
-function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html?v=20261213-stock-fit1"></iframe>'}
+function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html?v=20261213-stock-visible2"></iframe>'}
 window.ReadingStockBridge={
+ visibleFlowHeight:top=>{const frame=ui.querySelector('.stockFrame');if(!frame)return null;const r=frame.getBoundingClientRect(),v=window.visualViewport,visibleBottom=v?v.offsetTop+v.height:window.innerHeight;return Math.max(0,Math.min(r.bottom,nav.getBoundingClientRect().top,visibleBottom)-r.top-top)},
  read:()=>JSON.parse(JSON.stringify(state.stock)),
  save:items=>{const before=state.stock;state.stock=items;if(!persist()){state.stock=before;return false}return true},
  getListMode:()=>stockListMode,setListMode:v=>{stockListMode=v},
