@@ -39,17 +39,27 @@ home=function(){
  const recent=book(state.recent),entries=selected.slice().reverse().map(({l,i})=>logRow(i,'div','entry','<div><strong>'+safe(book(l.book)?.title||'削除した本')+'</strong></div><span>'+duration(l.ms)+(l.endPage!=null?'　'+l.endPage+'ページまで':'')+' '+shortfall(l.ms,l.goal)+'</span>')).join('');
  ui.innerHTML='<div class="summaryRail" tabindex="0" aria-label="今日と累計の読書時間。左右にスワイプ">'+summaryCard(total(todayRows),true)+summaryCard(total(state.logs),false)+'</div>'+(recent?'<div class="recentCard"><div><small>最近読んだ本</small><strong>'+safe(recent.title)+'</strong></div><button data-book="'+safe(recent.id)+'">続きを読む　→</button></div>':'<button class="recentCard emptyRecent" data-act="shelf">本棚へ移動　→</button>')+'<section class="calendarFrame" aria-label="読書カレンダー"><div class="row calendarHeader"><h2>'+month.getFullYear()+'年 '+(month.getMonth()+1)+'月</h2><div class="month"><button aria-label="前の月" data-act="prevMonth">‹</button><button aria-label="次の月" data-act="nextMonth">›</button></div></div><div class="cal">'+cells+'</div><div class="recordHeading"><h2>'+Number(day.slice(5,7))+'月'+Number(day.slice(-2))+'日の記録</h2><small>計 '+duration(total(selected.map(x=>x.l)))+'</small></div><div class="dailyEntries">'+(entries||'<p class="meta">この日の記録はまだありません。</p>')+'</div></section>';
  const rail=ui.querySelector('.summaryRail');rail.scrollLeft=heroPage*rail.clientWidth;rail.onscroll=()=>{heroPage=Math.round(rail.scrollLeft/rail.clientWidth)||0};rail.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();rail.scrollTo({left:(e.key==='ArrowRight'?1:0)*rail.clientWidth,behavior:'smooth'})}};
+ const monthControls=ui.querySelector('.calendarHeader .month'),todayButton=document.createElement('button');todayButton.type='button';todayButton.className='calendarToday';todayButton.textContent='今日';todayButton.setAttribute('aria-label','今日に戻る');todayButton.onclick=()=>{const now=today();day=dateKey(now);month=new Date(now.getFullYear(),now.getMonth(),1);home()};monthControls.prepend(todayButton);
 };
 shelf=function(){baseShelf();ui.querySelector('.shelfTop')?.remove();const rail=ui.querySelector('.books');rail.setAttribute('aria-label','９冊ごとの本棚');if(!edit){const pages=[...rail.querySelectorAll('.page')];pages.forEach(p=>p.querySelectorAll('[data-book]').forEach((b,i)=>b.style.setProperty('--enter-delay',i*55+'ms')));const reveal=()=>pages[page]?.classList.add('shelfEntered');const update=rail.onscroll;rail.onscroll=e=>{update?.(e);reveal()};reveal()}updateChrome()};
 function menu(){
  ui.innerHTML='<section class="menuPage"><h1>メニュー</h1><h2>バックアップ</h2><p class="meta">'+(connection?.last?'最終保存 '+new Date(connection.last).toLocaleString('ja-JP'):'端末内に保存しています。')+'</p><button class="menuLink" data-act="backup">保存・復元の設定　→</button><button class="menuLink" id="exportFromMenu">記録を書き出す　→</button><h2>記録の整理</h2><button class="menuLink" id="manageReadingLogs">読書記録を選んで削除　→</button></section>';
  document.querySelector('#exportFromMenu').onclick=exportBackup;document.querySelector('#manageReadingLogs').onclick=()=>{moveView('home');ui.querySelectorAll('.dailyEntries .entry').forEach((row,i)=>{const log=row.querySelector('[data-log]')||row;const index=Number(log.dataset.log);if(Number.isInteger(index))row.insertAdjacentHTML('afterbegin','<input class="logSelect" type="checkbox" value="'+index+'" aria-label="記録を選択">')});ui.querySelector('.dailyEntries').insertAdjacentHTML('beforeend','<button class="secondary" data-act="deleteLogs">選択した記録を削除</button>')};
+ const erase=document.createElement('button');erase.type='button';erase.id='eraseAllData';erase.className='menuLink danger';erase.textContent='この端末の全データを削除';erase.onclick=e=>{e.stopPropagation();eraseAllLocalData()};ui.querySelector('.menuPage').append(erase);
 }
-function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html?v=20261213-amazon-link1"></iframe>'}
+function eraseAllLocalData(){
+ if(backupBusy){note.textContent='バックアップが完了してから、もう一度お試しください。';return}
+ if(!confirm('この端末の本 '+state.books.length+'冊・読書記録 '+state.logs.length+'件・ストック '+state.stock.length+'冊、計測中のタイマーと設定をすべて削除します。\n\n自動バックアップの接続も解除します。GitHub上のバックアップや書き出したファイルは削除しません。\nこの操作は取り消せません。必要な記録は先に書き出してください。\n\n削除しますか？'))return;
+ const uiKey=ReadingStockBridge.uiKey,keys=Object.keys(localStorage).filter(k=>k===key||k.startsWith(key+'-')||k===uiKey||k.startsWith(uiKey+'-')),previous=keys.map(k=>[k,localStorage.getItem(k)]),empty={books:[],logs:[],stock:[],recent:null,timer:null,goal:10};
+ try{keys.forEach(k=>localStorage.removeItem(k));localStorage.setItem(key,JSON.stringify(empty))}catch{try{previous.forEach(([k,v])=>localStorage.setItem(k,v))}catch{}note.textContent='削除できませんでした。ブラウザの保存設定をご確認ください。';return}
+ clearTimeout(retryTimer);connection=null;backupMessage='';state=empty;stopBarcode();request?.abort();active=null;page=0;heroPage=0;stockListMode=false;edit=false;moving=null;coverTarget=null;scanCoverBook=null;addDestination='shelf';day=dateKey(today());month=new Date(today().getFullYear(),today().getMonth(),1);moveView('home');note.textContent='この端末のデータを削除しました。';
+}
+function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html?v=20261213-feedback1"></iframe>'}
 window.ReadingStockBridge={
  read:()=>JSON.parse(JSON.stringify(state.stock)),
  save:items=>{const before=state.stock;state.stock=items;if(!persist()){state.stock=before;return false}return true},
  getListMode:()=>stockListMode,setListMode:v=>{stockListMode=v},
+ uiKey:key==='reading-pocket-prototype-v1'?'reading-techo-stock-ui-v2':key+'-stock-ui',
  readImage:file=>readImage(file),
  add:()=>{addDestination='stock';coverTarget=null;scanCoverBook=null;moveView('add')},
  shelve:id=>{const item=state.stock.find(x=>x.id===id);if(!item)return false;const before=JSON.stringify(state);let target=state.books.find(b=>(item.isbn&&item.isbn===b.isbn)||(b.title===item.title&&b.author===item.author));if(!target){target={...item,id:crypto.randomUUID(),done:false,status:'unread'};state.books.push(target)}state.stock=state.stock.filter(x=>x.id!==id);if(!persist()){state=JSON.parse(before);return false}active=target.id;shownStatuses.add(statusOf(target));page=Math.floor(state.books.filter(b=>shownStatuses.has(statusOf(b))).findIndex(b=>b.id===target.id)/9);addDestination='shelf';moveView('shelf');note.textContent='本棚に追加しました。';return true}
@@ -79,13 +89,13 @@ ui.addEventListener('dblclick',e=>{const target=e.target.closest('[data-edit-tit
 ui.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.hasAttribute('data-switch-summary')){const rail=ui.querySelector('.summaryRail');rail.scrollTo({left:(heroPage?0:1)*rail.clientWidth,behavior:'smooth'});return}
- if(b.dataset.trivia){const daily=b.dataset.trivia==='daily',ms=total(daily?state.logs.filter(l=>l.day===dateKey(today())):state.logs),f=currentFact(ms,daily);document.querySelector('#triviaContent').innerHTML='<h2>'+(daily?'今日':'累計')+'の豆知識</h2>'+f.unlocked.slice().reverse().map(x=>'<article><b>'+(daily?x[0]+'分':milestoneLabel(x[0]))+'達成 · '+safe(x[1])+'</b><p>'+safe(x[2])+'</p>'+(x[3]?'<a target="_blank" rel="noopener noreferrer" href="'+safe(x[3])+'">出典を見る ↗</a>':'')+'</article>').join('');document.querySelector('#triviaSheet').showModal();return}
+ if(b.dataset.trivia){const daily=b.dataset.trivia==='daily',ms=total(daily?state.logs.filter(l=>l.day===dateKey(today())):state.logs),f=currentFact(ms,daily);document.querySelector('#triviaContent').innerHTML='<h2>'+(daily?'今日':'累計')+'の豆知識</h2>'+(!f.unlocked.length?'<p>あと'+safe(f.remaining)+'で最初の豆知識が見られます。</p>':'')+f.unlocked.slice().reverse().map(x=>'<article><b>'+(daily?x[0]+'分':milestoneLabel(x[0]))+'達成 · '+safe(x[1])+'</b><p>'+safe(x[2])+'</p>'+(x[3]?'<a target="_blank" rel="noopener noreferrer" href="'+safe(x[3])+'">出典を見る ↗</a>':'')+'</article>').join('');document.querySelector('#triviaSheet').showModal();return}
  if(b.dataset.act==='stock'){e.stopImmediatePropagation();moveView('stock')}
 },true);
 
 // Search stays usable for books that are not in the provider's catalogue.
 const stockBaseAdd=add,stockBaseSearch=search;
-add=function(){stockBaseAdd();if(addDestination!=='stock')return;const field=ui.querySelector('#search');if(!field)return;
+add=function(){stockBaseAdd();const field=ui.querySelector('#search');if(!field)return;field.addEventListener('input',()=>{request?.abort();found=[];ui.querySelector('#hits')?.replaceChildren();ui.querySelector('#hits')?.setAttribute('aria-busy','false')});if(addDestination!=='stock')return;
  ui.querySelector('label[for="search"]').textContent='書名・著者・ISBN・AmazonのURLで検索';field.placeholder='書名やAmazonのURLを貼り付け';
  const wrap=document.createElement('div');wrap.className='bookSearchField';field.before(wrap);wrap.append(field);
  const clear=document.createElement('button');clear.type='button';clear.className='clearBookSearch';clear.setAttribute('aria-label','検索文を消去');clear.textContent='×';wrap.append(clear);

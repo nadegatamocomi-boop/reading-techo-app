@@ -25,7 +25,7 @@ html,body{height:100%;overflow:hidden}main{height:100%;min-height:0}header{paddi
 const $=s=>document.querySelector(s), flow=$('#flow'), sheet=$('#sheet'), detail=$('#detail');
 const titles=['余白の設計','森の時間','ことばの手ざわり','美の図鑑','暮らしの色','建築を歩く','紙のはなし','静けさのデザイン','日々の道具学','書体のつくり方','街のかたち','読む風景'];
 const palette=[['#204caf','#fff6df'],['#657a5b','#fff6df'],['#c7b4df','#252025'],['#f2bf42','#312719'],['#e5a080','#372219'],['#334858','#f4efdd'],['#ded2b9','#322e26'],['#cf523a','#fff3d9']];
-const bridge=parent.ReadingStockBridge, key='reading-techo-stock-ui-v2',stockTags=[];let books=bridge.read();const persist=()=>bridge.save(books);
+const bridge=parent.ReadingStockBridge, key=bridge.uiKey||'reading-techo-stock-ui-v2',stockTags=[];let books=bridge.read();const persist=()=>bridge.save(books);
 let list=bridge.getListMode(),offset=0,velocity=0,last=0,pointer=null,selected=null,active=[],tiles=[],twins=[],layout={},resumeAt=0,buildVersion=0,coverWait=null;
 const coverRatios=new Map();
 // Automatic drift differs subtly by row; gesture displacement stays shared.
