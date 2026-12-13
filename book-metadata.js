@@ -36,7 +36,7 @@ window.BookMetadata=(()=>{
  function relevantBooks(books,term){
   const isbn=isbn13(String(term).replace(/^ISBN(?:-1[03])?\s*:?\s*/i,''));if(isbn)return books.filter(b=>b.isbn===isbn);
   const query=normalize(term),tokens=String(term).normalize('NFKC').trim().split(/\s+/).map(normalize).filter(Boolean);if(!tokens.length)return [];
-  const score=b=>{const title=normalize(b.title),author=normalize(b.author);return title===query?100:title.includes(query)?80:author.includes(query)?70:tokens.every(t=>(title+author).includes(t))?50:0};
+  const score=b=>{const title=normalize(b.title),author=normalize(b.author);return title===query?100:author===query?95:author.includes(query)?90:title.includes(query)?80:tokens.every(t=>(title+author).includes(t))?50:0};
   return books.map((book,index)=>({book,index,score:score(book)})).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.index-b.index).map(x=>x.book);
  }
  function ndlBooks(text){const doc=new DOMParser().parseFromString(text,'application/xml');if(doc.querySelector('parsererror')||!doc.querySelector('rss'))throw Error('NDL response');return [...doc.querySelectorAll('item')].flatMap(item=>{

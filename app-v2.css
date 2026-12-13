@@ -77,6 +77,11 @@ button,input,select{font:inherit}button{color:var(--ink)}button:focus-visible{ou
 html.fixedLibraryView,html.fixedLibraryView body{height:100%;overflow:hidden;overscroll-behavior-y:none}
 .app.shelfView,.app.stockView{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 .shelfView .mast,.stockView .mast{flex:none;margin-bottom:10px}
+.bookTitle{overflow-wrap:break-word;word-break:normal;line-break:strict;text-wrap:pretty}
+.shortfall{display:inline-block;white-space:nowrap;font-variant-numeric:tabular-nums}
+.dailyEntries .entry>div{flex:1;overflow-wrap:break-word;line-break:strict}
+.dailyEntries .entry>.logSummary{display:flex;flex:0 1 48%;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:2px 6px;text-align:end;line-break:strict}
+.logSummary .logDuration,.logSummary .logPage{white-space:nowrap}
 .shelfView #screen{flex:1;min-height:0;display:flex;flex-direction:column}
 .shelfView .shelfTools{flex:none;margin:0 0 8px;gap:6px}
 .shelfView .shelfTools .shelfFilters{flex:0 1 auto;margin:0 0 0 auto;gap:4px}
