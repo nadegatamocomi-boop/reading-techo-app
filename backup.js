@@ -21,9 +21,11 @@ function parseBackup(raw){
   const stock=d.stock??[];check(Array.isArray(stock));const stockIds=new Set();for(const b of stock){check(b&&typeof b.id==='string'&&/^[\w-]+$/.test(b.id)&&!stockIds.has(b.id)&&typeof b.title==='string'&&b.title.trim()&&typeof b.author==='string'&&validInt(b.color)&&Array.isArray(b.tags)&&b.tags.every(t=>typeof t==='string')&&typeof (b.summary??'')==='string');check(!b.image||(typeof b.image==='string'&&/^(https:\/\/|data:image\/(jpeg|png|webp);base64,)/i.test(b.image)));check(!b.source||(typeof b.source==='string'&&b.source.startsWith('https://')));check(b.addedAt==null||validInt(b.addedAt));check(b.manualRank==null||Number.isFinite(b.manualRank));stockIds.add(b.id)}return {books:d.books,logs:d.logs,recent:d.recent,goal:d.goal,stock,timer:null};
 }
 function backupStatus(msg){backupMessage=msg;const el=document.getElementById('backupStatus');if(el)el.textContent=msg}
-function exportBackup(){
+function exportBackup(event){
+  event?.stopPropagation?.();
   const url=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'}));
-  const a=document.createElement('a');a.href=url;a.download='読書手帖-'+dateKey(today())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const a=document.createElement('a');a.href=url;a.download='読書手帖-'+dateKey(today())+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  note.textContent='記録ファイルの書き出しを開始しました。ブラウザのダウンロードを確認してください。';
 }
 function restoreSnapshot(raw){
   const restored=parseBackup(raw);

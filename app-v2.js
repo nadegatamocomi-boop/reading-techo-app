@@ -47,14 +47,18 @@ function menu(){
  document.querySelector('#exportFromMenu').onclick=exportBackup;document.querySelector('#manageReadingLogs').onclick=()=>{moveView('home');ui.querySelectorAll('.dailyEntries .entry').forEach((row,i)=>{const log=row.querySelector('[data-log]')||row;const index=Number(log.dataset.log);if(Number.isInteger(index))row.insertAdjacentHTML('afterbegin','<input class="logSelect" type="checkbox" value="'+index+'" aria-label="記録を選択">')});ui.querySelector('.dailyEntries').insertAdjacentHTML('beforeend','<button class="secondary" data-act="deleteLogs">選択した記録を削除</button>')};
  const erase=document.createElement('button');erase.type='button';erase.id='eraseAllData';erase.className='menuLink danger';erase.textContent='この端末の全データを削除';erase.onclick=e=>{e.stopPropagation();eraseAllLocalData()};ui.querySelector('.menuPage').append(erase);
 }
-function eraseAllLocalData(){
+function confirmAction(title,message,acceptLabel,onAccept){
+ let dialog=document.getElementById('actionConfirm');if(!dialog){dialog=document.createElement('dialog');dialog.id='actionConfirm';dialog.setAttribute('aria-labelledby','actionConfirmTitle');dialog.setAttribute('aria-describedby','actionConfirmText');dialog.innerHTML='<h2 id="actionConfirmTitle"></h2><p id="actionConfirmText"></p><div class="confirmActions"><button type="button" id="actionCancel">戻る</button><button type="button" class="danger" id="actionAccept"></button></div>';document.body.append(dialog)}
+ if(dialog.open)return;dialog.querySelector('h2').textContent=title;dialog.querySelector('p').textContent=message;const accept=dialog.querySelector('#actionAccept');accept.textContent=acceptLabel;dialog.querySelector('#actionCancel').onclick=()=>dialog.close();accept.onclick=()=>{dialog.close();onAccept()};dialog.showModal();dialog.querySelector('#actionCancel').focus();
+}
+function eraseAllLocalData(confirmed=false){
  if(backupBusy){note.textContent='バックアップが完了してから、もう一度お試しください。';return}
- if(!confirm('この端末の本 '+state.books.length+'冊・読書記録 '+state.logs.length+'件・ストック '+state.stock.length+'冊、計測中のタイマーと設定をすべて削除します。\n\n自動バックアップの接続も解除します。GitHub上のバックアップや書き出したファイルは削除しません。\nこの操作は取り消せません。必要な記録は先に書き出してください。\n\n削除しますか？'))return;
+ if(!confirmed){confirmAction('この端末の全データを削除','本 '+state.books.length+'冊・読書記録 '+state.logs.length+'件・ストック '+state.stock.length+'冊、計測中のタイマーと設定を削除します。\n\n自動バックアップの接続も解除します。GitHub上のバックアップや書き出したファイルは残ります。\n\n取り消せないため、必要な記録は先に書き出してください。','全データを削除',()=>eraseAllLocalData(true));return}
  const uiKey=ReadingStockBridge.uiKey,keys=Object.keys(localStorage).filter(k=>k===key||k.startsWith(key+'-')||k===uiKey||k.startsWith(uiKey+'-')),previous=keys.map(k=>[k,localStorage.getItem(k)]),empty={books:[],logs:[],stock:[],recent:null,timer:null,goal:10};
  try{keys.forEach(k=>localStorage.removeItem(k));localStorage.setItem(key,JSON.stringify(empty))}catch{try{previous.forEach(([k,v])=>localStorage.setItem(k,v))}catch{}note.textContent='削除できませんでした。ブラウザの保存設定をご確認ください。';return}
  clearTimeout(retryTimer);connection=null;backupMessage='';state=empty;stopBarcode();request?.abort();active=null;page=0;heroPage=0;stockListMode=false;edit=false;moving=null;coverTarget=null;scanCoverBook=null;addDestination='shelf';day=dateKey(today());month=new Date(today().getFullYear(),today().getMonth(),1);moveView('home');note.textContent='この端末のデータを削除しました。';
 }
-function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html?v=20261213-feedback1"></iframe>'}
+function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html?v=20261213-muse1"></iframe>'}
 window.ReadingStockBridge={
  read:()=>JSON.parse(JSON.stringify(state.stock)),
  save:items=>{const before=state.stock;state.stock=items;if(!persist()){state.stock=before;return false}return true},
@@ -88,6 +92,7 @@ function editBookText(target){
 ui.addEventListener('dblclick',e=>{const target=e.target.closest('[data-edit-title],[data-edit-author]');if(!target)return;e.stopImmediatePropagation();editBookText(target)},true);
 ui.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.act==='discardTimer'){e.stopImmediatePropagation();if(!state.timer)return;confirmAction('計測を取り消す','この計測は読書記録に残しません。取り消しますか？','計測を取り消す',()=>{const previous=state.timer;active=previous.book;state.timer=null;if(persist())moveView('timer');else state.timer=previous});return}
  if(b.hasAttribute('data-switch-summary')){const rail=ui.querySelector('.summaryRail');rail.scrollTo({left:(heroPage?0:1)*rail.clientWidth,behavior:'smooth'});return}
  if(b.dataset.trivia){const daily=b.dataset.trivia==='daily',ms=total(daily?state.logs.filter(l=>l.day===dateKey(today())):state.logs),f=currentFact(ms,daily);document.querySelector('#triviaContent').innerHTML='<h2>'+(daily?'今日':'累計')+'の豆知識</h2>'+(!f.unlocked.length?'<p>あと'+safe(f.remaining)+'で最初の豆知識が見られます。</p>':'')+f.unlocked.slice().reverse().map(x=>'<article><b>'+(daily?x[0]+'分':milestoneLabel(x[0]))+'達成 · '+safe(x[1])+'</b><p>'+safe(x[2])+'</p>'+(x[3]?'<a target="_blank" rel="noopener noreferrer" href="'+safe(x[3])+'">出典を見る ↗</a>':'')+'</article>').join('');document.querySelector('#triviaSheet').showModal();return}
  if(b.dataset.act==='stock'){e.stopImmediatePropagation();moveView('stock')}
