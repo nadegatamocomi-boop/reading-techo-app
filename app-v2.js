@@ -45,11 +45,12 @@ function menu(){
  ui.innerHTML='<section class="menuPage"><h1>メニュー</h1><h2>バックアップ</h2><p class="meta">'+(connection?.last?'最終保存 '+new Date(connection.last).toLocaleString('ja-JP'):'端末内に保存しています。')+'</p><button class="menuLink" data-act="backup">保存・復元の設定　→</button><button class="menuLink" id="exportFromMenu">記録を書き出す　→</button><h2>記録の整理</h2><button class="menuLink" id="manageReadingLogs">読書記録を選んで削除　→</button></section>';
  document.querySelector('#exportFromMenu').onclick=exportBackup;document.querySelector('#manageReadingLogs').onclick=()=>{moveView('home');ui.querySelectorAll('.dailyEntries .entry').forEach((row,i)=>{const log=row.querySelector('[data-log]')||row;const index=Number(log.dataset.log);if(Number.isInteger(index))row.insertAdjacentHTML('afterbegin','<input class="logSelect" type="checkbox" value="'+index+'" aria-label="記録を選択">')});ui.querySelector('.dailyEntries').insertAdjacentHTML('beforeend','<button class="secondary" data-act="deleteLogs">選択した記録を削除</button>')};
 }
-function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html?v=20261213-library-motion1"></iframe>'}
+function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html?v=20261213-stock-edit1"></iframe>'}
 window.ReadingStockBridge={
  read:()=>JSON.parse(JSON.stringify(state.stock)),
  save:items=>{const before=state.stock;state.stock=items;if(!persist()){state.stock=before;return false}return true},
  getListMode:()=>stockListMode,setListMode:v=>{stockListMode=v},
+ readImage:file=>readImage(file),
  add:()=>{addDestination='stock';coverTarget=null;scanCoverBook=null;moveView('add')},
  shelve:id=>{const item=state.stock.find(x=>x.id===id);if(!item)return false;const before=JSON.stringify(state);let target=state.books.find(b=>(item.isbn&&item.isbn===b.isbn)||(b.title===item.title&&b.author===item.author));if(!target){target={...item,id:crypto.randomUUID(),done:false,status:'unread'};state.books.push(target)}state.stock=state.stock.filter(x=>x.id!==id);if(!persist()){state=JSON.parse(before);return false}active=target.id;shownStatuses.add(statusOf(target));page=Math.floor(state.books.filter(b=>shownStatuses.has(statusOf(b))).findIndex(b=>b.id===target.id)/9);addDestination='shelf';moveView('shelf');note.textContent='本棚に追加しました。';return true}
 };
