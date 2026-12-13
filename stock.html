@@ -13,11 +13,13 @@ html,body{height:100%;overflow:hidden}main{height:100%;min-height:0}header{paddi
 @keyframes stockRowEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:no-preference){#sheet[open]{animation:stockSheetEnter 380ms cubic-bezier(.2,0,0,1) both}#sheet[open]::backdrop{animation:stockRowFade 250ms ease-out both}}
 @keyframes stockSheetEnter{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:translateY(0)}}
+.listrow{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}.listrow .thumb{flex-shrink:0}.listrow strong{min-width:0;overflow-wrap:anywhere}.listSorting .listrow,.listNoEnter .listrow,.listDragGhost{animation:none!important}.listDragPlaceholder{opacity:.22}.listDragGhost{position:fixed;z-index:20;left:0;top:0;pointer-events:none;background:#faf8f1;border-radius:10px;box-shadow:0 7px 22px #23272030,0 0 0 1px #8aab9a;opacity:.98;will-change:transform}.listDragGhost .item{background:transparent}.sortStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.sortStatus.sortError{position:static;width:auto;height:auto;clip-path:none;margin:0 16px 8px;color:#943e37;font-size:13px}
 .editableText{display:block;width:100%;padding:0;border:0;border-radius:0;background:none;text-align:left;font:inherit;line-height:inherit;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere}.editableAuthor{min-height:28px;margin-bottom:14px}.editableCover{display:block;margin:auto;background:none;border:0;padding:0}.emptyCover{width:86px;height:116px;background:#ece8dc;color:#777266;display:grid;place-items:center;font-size:12px;border-radius:3px}#stockEditForm label{display:block;font-size:13px;margin-top:12px}#stockEditForm input,#stockEditForm textarea{font:inherit;font-size:16px;width:100%;background:#fffdf7;border:1px solid #bdb8aa;border-radius:8px;padding:10px;margin:5px 0 0}#stockEditForm textarea{resize:vertical;min-height:104px}#stockEditForm input[type=file]{font-size:13px}#stockEditForm .editActions{display:flex;gap:10px;margin-top:18px}#stockEditForm .editActions button{flex:1;min-height:44px;margin:0}#stockEditForm .editStatus{color:#8b443b;font-size:13px;margin-top:10px}#sheet.editing{max-height:85dvh}
 @media(prefers-reduced-motion:reduce){.listrow,#flow .volume{animation:stockRowFade 120ms ease-out both}}@keyframes stockRowFade{from{opacity:0}to{opacity:1}}
 </style>
 <main><header><span id="count" hidden></span><button id="add" aria-label="本を追加">＋</button><button id="toggle">一覧</button></header>
 <div id="sortbar" hidden><label>並び順 <select id="sort"><option value="date">追加日順（新しい順）</option><option value="name">書名順</option><option value="manual">手動順</option></select></label></div>
+<p id="sortStatus" class="sortStatus" role="status" aria-live="polite"></p>
 <section id="area"><div id="flow"></div><div id="rows" hidden></div><p class="empty" hidden></p></section></main>
 <dialog id="sheet"><button class="close" aria-label="閉じる">×</button><section id="detail"></section></dialog>
 <script src="./book-metadata.js?v=20261212-stock2"></script>
@@ -41,13 +43,17 @@ try{sortControl.value=localStorage.getItem(key+'-sort')||'date'}catch{}
 if(!sortControl.value)sortControl.value='date';
 const collator=new Intl.Collator('ja',{numeric:true,sensitivity:'base'});
 function manualRank(book){return book.manualRank??books.indexOf(book)}
-function renderList(){
+function sortStatus(text,error=false){const status=$('#sortStatus');status.textContent=text;status.classList.toggle('sortError',error)}
+function saveManualOrder(ordered){const previous=books.map(b=>[b,b.manualRank]);ordered.forEach((b,i)=>b.manualRank=i);let saved=false;try{saved=persist()}catch{}if(!saved){previous.forEach(([b,rank])=>{if(rank===undefined)delete b.manualRank;else b.manualRank=rank});sortStatus('並び順を保存できませんでした。元の順に戻しました。',true)}return saved}
+function renderList(animate=true){
+  cancelListSort();
+  $('#rows').classList.toggle('listNoEnter',!animate);
   const ordered=[...active];
   if(sortControl.value==='manual') ordered.sort((a,b)=>manualRank(a)-manualRank(b));
   if(sortControl.value==='name') ordered.sort((a,b)=>collator.compare(a.title,b.title));
   if(sortControl.value==='date') ordered.sort((a,b)=>(b.addedAt||0)-(a.addedAt||0));
   $('#rows').replaceChildren(...ordered.map((book,index)=>{
-    const wrapper=el('div','','listrow');wrapper.style.setProperty('--enter-delay',Math.min(index,16)*55+'ms');
+    const wrapper=el('div','','listrow');wrapper.dataset.bookId=book.id;wrapper.style.setProperty('--enter-delay',Math.min(index,16)*55+'ms');
     const row=btn('',()=>openBook(book));row.className='item';
     const thumb=el('span','','thumb');paint(thumb,book);
     if(book.image){thumb.style.backgroundImage='url('+JSON.stringify(BookMetadata.cover(book.image))+')';thumb.style.backgroundSize='contain';thumb.style.backgroundRepeat='no-repeat';thumb.style.backgroundPosition='center';thumb.style.backgroundColor='transparent'}row.append(thumb,el('strong',book.title));wrapper.append(row);
@@ -56,8 +62,7 @@ function renderList(){
         const target=index+delta;
         const move=btn(delta<0?'↑':'↓',()=>{
           [ordered[index],ordered[target]]=[ordered[target],ordered[index]];
-          ordered.forEach((item,rank)=>item.manualRank=rank);
-          persist();renderList();
+          if(!saveManualOrder(ordered)){renderList(false);return}renderList(false);sortStatus(book.title+'を'+(target+1)+'番目に移動しました。');
           const moved=$('#rows').children[target];
           (moved.querySelector('.move:not(:disabled)')||moved.querySelector('.item')).focus({preventScroll:true});
           moved.scrollIntoView({block:'nearest'});
@@ -69,7 +74,28 @@ function renderList(){
     return wrapper;
   }));
 }
-sortControl.onchange=()=>{try{localStorage.setItem(key+'-sort',sortControl.value)}catch{}renderList()};
+const rows=$('#rows');let listHold=null,listDrag=null,sortFrame=null,suppressListClick=0;
+function cancelListSort(){clearTimeout(listHold?.timer);listHold=null;if(listDrag)finishListSort(false,false)}
+function holdListSort(id,x,y,row,touch){if(listHold||listDrag)return;suppressListClick=0;const hold={id,x,y,row,touch};hold.timer=setTimeout(()=>{if(listHold!==hold||!row.isConnected||!list)return;listHold=null;rows.classList.add('listSorting');const rect=row.getBoundingClientRect(),ghost=row.cloneNode(true);ghost.classList.add('listDragGhost');ghost.classList.remove('listDragPlaceholder');ghost.setAttribute('aria-hidden','true');ghost.querySelectorAll('button').forEach(b=>b.tabIndex=-1);ghost.style.width=rect.width+'px';ghost.style.left=rect.left+'px';ghost.style.top='0';document.body.append(ghost);listDrag={id,touch,row,ghost,y,grab:y-rect.top,original:[...rows.children],sort:sortControl.value};row.classList.add('listDragPlaceholder');sortControl.value='manual';suppressListClick=Date.now()+1000;if(!touch)try{rows.setPointerCapture(id)}catch{}sortStatus((row.querySelector('strong')?.textContent||'本')+'を移動中');moveListSort(y);sortFrame=requestAnimationFrame(scrollListSort)},420);listHold=hold}
+function moveListSort(y){const drag=listDrag;if(!drag)return;drag.y=y;drag.ghost.style.transform='translate3d(0,'+(y-drag.grab)+'px,0)';const others=[...rows.children].filter(r=>r!==drag.row),top=rows.getBoundingClientRect().top;
+ const target=others.find(r=>y<top+r.offsetTop-rows.scrollTop+r.offsetHeight/2)||null;if(drag.row.nextElementSibling===target)return;
+ const before=new Map([...rows.children].map(r=>[r,r.getBoundingClientRect().top]));rows.querySelectorAll('.listrow').forEach(r=>r.getAnimations?.().forEach(a=>a.cancel()));rows.insertBefore(drag.row,target);
+ if(!reduced.matches)for(const row of others){const dy=before.get(row)-row.getBoundingClientRect().top;if(dy&&row.animate)row.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:170,easing:'cubic-bezier(.2,0,0,1)'})}}
+function scrollListSort(){if(!listDrag)return;const rect=rows.getBoundingClientRect(),y=listDrag.y,edge=Math.min(48,rect.height/4),speed=y<rect.top+edge?-Math.min(8,(rect.top+edge-y)/5):y>rect.bottom-edge?Math.min(8,(y-rect.bottom+edge)/5):0;const previous=rows.scrollTop;if(speed)rows.scrollTop+=speed;if(rows.scrollTop!==previous)moveListSort(y);sortFrame=requestAnimationFrame(scrollListSort)}
+function finishListSort(save,redraw=true){clearTimeout(listHold?.timer);listHold=null;const drag=listDrag;if(!drag)return;listDrag=null;cancelAnimationFrame(sortFrame);sortFrame=null;drag.ghost.remove();drag.row.classList.remove('listDragPlaceholder');rows.classList.remove('listSorting');if(!drag.touch)try{rows.releasePointerCapture(drag.id)}catch{}suppressListClick=Date.now()+500;
+ const order=[...rows.children],changed=order.some((row,i)=>row!==drag.original[i]);let stored=false;if(save&&changed){const byId=new Map(active.map(b=>[b.id,b]));stored=saveManualOrder(order.map(row=>byId.get(row.dataset.bookId)));if(stored){try{localStorage.setItem(key+'-sort','manual')}catch{}sortStatus((drag.row.querySelector('strong')?.textContent||'本')+'を'+(order.indexOf(drag.row)+1)+'番目に移動しました。')}}
+ if(!stored){sortControl.value=drag.sort;rows.replaceChildren(...drag.original);if(!save||!changed)sortStatus('移動を取り消しました。')}
+ if(redraw){const scroll=rows.scrollTop;renderList(false);rows.scrollTop=scroll;const item=[...rows.children].find(r=>r.dataset.bookId===drag.row.dataset.bookId)?.querySelector('.item');if(!drag.touch)item?.focus({preventScroll:true})}}
+rows.addEventListener('click',e=>{if(Date.now()<suppressListClick){e.preventDefault();e.stopImmediatePropagation()}},true);
+rows.addEventListener('contextmenu',e=>e.preventDefault());
+rows.addEventListener('touchstart',e=>{if(e.touches.length!==1){cancelListSort();return}if(e.target.closest('.move'))return;const row=e.target.closest('.listrow');if(row){const t=e.touches[0];holdListSort(t.identifier,t.clientX,t.clientY,row,true)}},{passive:true});
+rows.addEventListener('touchmove',e=>{if(e.touches.length!==1){cancelListSort();return}const t=e.touches[0];if(listDrag){if(!e.cancelable){finishListSort(false);return}e.preventDefault();moveListSort(t.clientY)}else if(listHold&&Math.hypot(t.clientX-listHold.x,t.clientY-listHold.y)>8){cancelListSort();suppressListClick=Date.now()+500}},{passive:false});
+rows.addEventListener('touchend',e=>{if(listDrag){e.preventDefault();finishListSort(true)}else cancelListSort()},{passive:false});rows.addEventListener('touchcancel',()=>cancelListSort(),{passive:true});
+rows.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0||e.target.closest('.move'))return;const row=e.target.closest('.listrow');if(row)holdListSort(e.pointerId,e.clientX,e.clientY,row,false)});
+document.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;if(listDrag&&listDrag.id===e.pointerId){e.preventDefault();moveListSort(e.clientY)}else if(listHold&&listHold.id===e.pointerId&&Math.hypot(e.clientX-listHold.x,e.clientY-listHold.y)>8)cancelListSort()});
+document.addEventListener('pointerup',e=>{if(e.pointerType==='touch')return;if(listDrag?.id===e.pointerId)finishListSort(true);else if(listHold?.id===e.pointerId)cancelListSort()});document.addEventListener('pointercancel',e=>{if(e.pointerType!=='touch')cancelListSort()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(listDrag||listHold)){e.preventDefault();cancelListSort()}});document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelListSort()});
+sortControl.onchange=()=>{const chosen=sortControl.value;cancelListSort();sortControl.value=chosen;try{localStorage.setItem(key+'-sort',sortControl.value)}catch{}renderList()};
 function build(){active=books.filter(b=>!b.shelved);$('#count').textContent=active.length+'冊';
 const version=++buildVersion;clearTimeout(coverWait);flow.classList.add('coversLoading');
 $('#toggle').textContent=list?'流れ':'一覧';$('#toggle').setAttribute('aria-label',list?'流れに切り替え':'一覧に切り替え');$('#sortbar').hidden=!list;flow.hidden=list;$('#rows').hidden=!list;

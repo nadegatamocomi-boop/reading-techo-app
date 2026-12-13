@@ -58,7 +58,7 @@ function eraseAllLocalData(confirmed=false){
  try{keys.forEach(k=>localStorage.removeItem(k));localStorage.setItem(key,JSON.stringify(empty))}catch{try{previous.forEach(([k,v])=>localStorage.setItem(k,v))}catch{}note.textContent='削除できませんでした。ブラウザの保存設定をご確認ください。';return}
  clearTimeout(retryTimer);connection=null;backupMessage='';state=empty;stopBarcode();request?.abort();active=null;page=0;heroPage=0;stockListMode=false;edit=false;moving=null;coverTarget=null;scanCoverBook=null;addDestination='shelf';day=dateKey(today());month=new Date(today().getFullYear(),today().getMonth(),1);moveView('home');note.textContent='この端末のデータを削除しました。';
 }
-function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html?v=20261213-muse1"></iframe>'}
+function stock(){ui.innerHTML='<iframe class="stockFrame" title="積読ストック" src="./stock.html?v=20261213-stock-sort1"></iframe>'}
 window.ReadingStockBridge={
  read:()=>JSON.parse(JSON.stringify(state.stock)),
  save:items=>{const before=state.stock;state.stock=items;if(!persist()){state.stock=before;return false}return true},
