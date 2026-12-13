@@ -94,6 +94,7 @@ html.fixedLibraryView,html.fixedLibraryView body{height:100%;overflow:hidden;ove
 .shelfView .pager button{min-height:32px;padding:2px 8px}
 .shelfView #screen>[data-act=add]{flex:none;min-height:44px;padding:8px 12px;margin:0 4px 0 0;width:calc(100% - 4px);font-size:14px}
 .shelfView #screen>.hint{flex:none;margin:0 0 6px;padding:6px 8px;font-size:12px}
+.app.stockView{padding-bottom:var(--bottom-nav-height,calc(72px + env(safe-area-inset-bottom)))}
 .stockView{padding-inline:0;box-shadow:none}
 .stockView .mast,.stockView .resumeReading{margin-inline:clamp(16px,5vw,28px)}
 .stockView #screen{display:flex;flex:1;min-height:0;width:100%;overflow:hidden}
