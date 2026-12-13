@@ -15,6 +15,18 @@ window.BookMetadata=(()=>{
  }
  function https(value){try{const u=new URL(value);if(!['http:','https:'].includes(u.protocol))return '';u.protocol='https:';return u.href}catch{return ''}}
  function isbn13(value){const s=String(value||'').replace(/[-\s]/g,'').toUpperCase();if(/^\d{13}$/.test(s))return s;if(!/^\d{9}[\dX]$/.test(s))return '';const base='978'+s.slice(0,9);return base+(10-[...base].reduce((a,n,i)=>a+Number(n)*(i%2?3:1),0)%10)%10}
+ function searchInput(value){
+  const raw=String(value||'').trim(),link=raw.match(/https?:\/\/[^\s<>"']+/i)?.[0];if(!link)return {term:raw,isLink:false};
+  let url;try{url=new URL(link)}catch{return {isLink:true,error:'リンクを確認して、もう一度貼り付けてください。'}}
+  const amazon=/^(?:[a-z0-9-]+\.)*amazon\.(?:co\.jp|com|co\.uk|de|fr|it|es|ca|com\.au|in)$/i.test(url.hostname);
+  if(!amazon)return {isLink:true,error:/^(?:amzn\.(?:to|asia)|a\.co)$/i.test(url.hostname)?'短縮リンクからは本を特定できませんでした。Amazonの商品ページを開き、アドレス欄のURLを貼り付けるか、書名で検索してください。':'Amazonの商品ページのURL、または書名で検索してください。'};
+  const match=url.pathname.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([a-z0-9]{10,13})(?:\/|$)/i),id=match?.[1].toUpperCase();
+  if(id&&/^\d{9}[\dX]$/.test(id)&&[...id].reduce((sum,n,i)=>sum+(n==='X'?10:Number(n))*(10-i),0)%11===0)return {term:isbn13(id),isLink:true};
+  if(id&&/^(?:978|979)\d{10}$/.test(id)&&[...id].reduce((sum,n,i)=>sum+Number(n)*(i%2?3:1),0)%10===0)return {term:id,isLink:true};
+  let title='';try{const prefix=match?url.pathname.slice(0,match.index):'';title=decodeURIComponent(prefix.split('/').filter(Boolean).at(-1)||'').replace(/[-_]+/g,' ').trim()}catch{}
+  if(title&&!/^(?:gp|product|books|kindle|ebook)$/i.test(title))return {term:title,isLink:true};
+  return {isLink:true,error:'このリンクだけでは本を特定できませんでした。書名で検索するか、書名を手入力して追加してください。'};
+ }
  function mergeBooks(groups){const merged=[];for(const b of groups.flat()){
   const existing=merged.find(x=>x.isbn&&b.isbn?x.isbn===b.isbn:normalize(x.title)===normalize(b.title)&&normalize(x.author)===normalize(b.author));
   if(!existing){merged.push({...b,providers:b.providers?[...b.providers]:[b.provider]});continue}
@@ -44,5 +56,5 @@ window.BookMetadata=(()=>{
   if(signal?.aborted)throw new DOMException('検索を中止しました','AbortError');
   return {books,failed,unavailable:results.every(r=>r.status==='rejected')};
  }
- return {plain,cover,summary,search};
+ return {plain,cover,summary,search,searchInput};
 })();
