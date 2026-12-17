@@ -1,0 +1,36 @@
+/* Preview: monthly totals on demand, and deliberate stock registration. */
+const monthDialog=document.createElement('dialog');
+monthDialog.id='monthReadingDialog';monthDialog.setAttribute('aria-labelledby','monthReadingTitle');
+monthDialog.innerHTML='<h2 id="monthReadingTitle"></h2><p class="monthReadingLabel">読書時間</p><p id="monthReadingTotal"></p><button type="button" class="secondary">閉じる</button>';
+document.body.append(monthDialog);monthDialog.querySelector('button').onclick=()=>monthDialog.close();
+monthDialog.addEventListener('click',e=>{if(e.target!==monthDialog)return;const r=monthDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)monthDialog.close()});
+const monthlyBaseHome=home;
+home=function(){monthlyBaseHome();const heading=ui.querySelector('.calendarHeader h2');if(!heading)return;const button=document.createElement('button');button.type='button';button.className='monthTotalTrigger';button.textContent=heading.textContent;button.setAttribute('aria-label',heading.textContent+'の読書時間を見る');button.setAttribute('aria-haspopup','dialog');button.onclick=()=>{const prefix=dateKey(new Date(month.getFullYear(),month.getMonth(),1)).slice(0,7),ms=total(state.logs.filter(l=>l.day.startsWith(prefix+'-'))),minutes=Math.floor(ms/60000),hours=Math.floor(minutes/60),rest=minutes%60;monthDialog.querySelector('h2').textContent=month.getFullYear()+'年'+(month.getMonth()+1)+'月';monthDialog.querySelector('#monthReadingTotal').textContent=(hours?hours+'時間 ':'')+rest+'分';monthDialog.showModal()};heading.replaceChildren(button)};
+
+let stockSearchContext=null;
+nav.addEventListener('click',()=>{stockSearchContext=null},true);
+const stockSummaryJobs=new WeakMap();
+function captureStockSearch(){return {term:ui.querySelector('#search')?.value||'',hits:ui.querySelector('#hits')?.innerHTML||'',books:found.map(b=>({...b})),scroll:window.scrollY,fallback:!!ui.querySelector('#useSearchTitle')}}
+function restoreStockSearch(){const context=stockSearchContext;scanCoverBook=null;coverTarget=null;moveView('add');if(!context)return;request?.abort();const field=ui.querySelector('#search'),hits=ui.querySelector('#hits');field.value=context.term;found=context.books.map(b=>({...b}));hits.innerHTML=context.hits;hits.querySelectorAll('.searchPending').forEach(x=>x.remove());hits.setAttribute('aria-busy','false');const clear=ui.querySelector('.clearBookSearch');if(clear)clear.hidden=!field.value;if(context.fallback){const fallback=document.createElement('button');fallback.type='button';fallback.id='useSearchTitle';fallback.className='secondary searchTitleFallback';fallback.textContent='「'+context.term+'」で追加する';hits.after(fallback)}window.scrollTo(0,context.scroll)}
+function openStockCandidate(candidate){stockSearchContext=captureStockSearch();request?.abort();found=[{...candidate}];moveView('confirmScan')}
+const stockCandidateBaseConfirm=confirmScan;
+confirmScan=function(){
+ if(addDestination!=='stock'||!stockSearchContext){stockCandidateBaseConfirm();return}
+ const b=found[0];if(!b){restoreStockSearch();return}
+ const duplicate=state.stock.some(x=>(b.isbn&&b.isbn===x.isbn)||(x.title===b.title&&x.author===b.author));
+ ui.innerHTML='<section class="stockCandidate"><button type="button" class="back" id="backStockSearch">‹ 検索結果に戻る</button><div class="center"><div class="timerbook">'+cover({title:b.title,author:b.author,image:b.image,color:0})+'</div><h2>'+safe(b.title)+'</h2>'+(b.author?'<p class="meta">'+safe(displayAuthor(b.author))+'</p>':'')+'</div><section class="candidateSummary"><h3>本の概要</h3><div id="candidateDescription"></div></section>'+(duplicate?'<p class="meta">この本はストックに追加済みです。</p>':'')+'<div class="candidateCorrections"><button type="button" class="back" data-act="scanFindCover">表紙を検索</button><button type="button" class="back" id="editStockCandidate">書名などを修正</button></div><button type="button" class="primary" id="saveStockCandidate"'+(duplicate?' disabled':'')+'>ストックに追加</button></section>';
+ const description=ui.querySelector('#candidateDescription');
+ const paint=text=>{description.replaceChildren();if(!text){description.textContent='概要はありません。';return}const p=document.createElement('p');p.textContent=text;if(text.length<=220){description.append(p);return}const short=document.createElement('p');short.textContent=text.slice(0,220)+'…';const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='概要をすべて読む';details.append(summary,p);description.append(short,details);details.ontoggle=()=>{short.hidden=details.open}};
+ paint(b.summary);
+ if(!b.summary){description.textContent='概要を読み込んでいます…';if(!stockSummaryJobs.has(b))stockSummaryJobs.set(b,BookMetadata.summary(b).catch(()=>({text:''})));stockSummaryJobs.get(b).then(result=>{if(result.text)b.summary=result.text;if(description.isConnected&&found[0]===b)paint(result.text)})}
+ ui.querySelector('#backStockSearch').onclick=restoreStockSearch;
+ ui.querySelector('#saveStockCandidate').onclick=()=>register(b.title,b.author,b.image,b.source,false,'stock');
+ ui.querySelector('#editStockCandidate').onclick=()=>{let dialog=document.querySelector('#candidateEditor');if(!dialog){dialog=document.createElement('dialog');dialog.id='candidateEditor';dialog.setAttribute('aria-label','本の情報を修正');dialog.innerHTML='<form><h2>本の情報を修正</h2><label for="candidateTitle">書名</label><input id="candidateTitle" required maxlength="180"><label for="candidateAuthor">著者名</label><input id="candidateAuthor" maxlength="180"><button class="primary" type="submit">変更を反映</button><button class="back" type="button">キャンセル</button></form>';document.body.append(dialog);dialog.querySelector('[type=button]').onclick=()=>dialog.close()}dialog.querySelector('#candidateTitle').value=b.title;dialog.querySelector('#candidateAuthor').value=b.author||'';dialog.querySelector('form').onsubmit=e=>{e.preventDefault();const title=dialog.querySelector('#candidateTitle').value.trim();if(!title){dialog.querySelector('#candidateTitle').focus();return}b.title=title;b.author=dialog.querySelector('#candidateAuthor').value.trim();dialog.close();confirmScan()};dialog.showModal()};updateChrome();
+};
+ui.addEventListener('click',e=>{const button=e.target.closest('button');if(!button||addDestination!=='stock'||view!=='add'||coverTarget||scanCoverBook)return;if(button.dataset.act==='scan')stockSearchContext=null;if(button.dataset.hit!==undefined){const hit=found[Number(button.dataset.hit)];if(!hit)return;e.preventDefault();e.stopImmediatePropagation();openStockCandidate(hit)}else if(button.id==='useSearchTitle'){e.preventDefault();e.stopImmediatePropagation();const term=ui.querySelector('#search').value.trim();if(term)openStockCandidate({title:term,author:'',image:'',source:'',summary:''})}},true);
+// Keep native one-finger scrolling and double-tap editing; suppress page zoom.
+const zoomBaseChrome=updateChrome;
+updateChrome=function(){zoomBaseChrome();document.documentElement.classList.toggle('noPageZoom',view!=='stock')};
+for(const type of ['gesturestart','gesturechange'])document.addEventListener(type,e=>{if(view!=='stock')e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(view!=='stock'&&e.touches.length>1)e.preventDefault()},{passive:false});
+render();
